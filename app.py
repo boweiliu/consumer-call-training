@@ -10,7 +10,10 @@ from flask import Flask, abort, request, send_file, send_from_directory
 from jsonschema.exceptions import ValidationError
 from moonshine_voice.errors import MoonshineError
 
-from cases import CASE_ID, DEFAULT_DATA, STARTERS, atomic_json, build_prompt, read_json, validate_case
+from cases import (
+    CASE_ID, DEFAULT_DATA, STARTERS, atomic_json, build_prompt, load_prepared,
+    prepared_summaries, read_json, validate_case,
+)
 import voice
 
 ROOT = Path(__file__).resolve().parent
@@ -174,6 +177,48 @@ def voice_reply(line: str):
     except (OSError, RuntimeError, ValueError, MoonshineError):
         app.logger.exception("Could not synthesize a practice line")
         abort(503)
+
+
+@app.get("/api/prepared")
+def prepared_calls():
+    """List the rehearsal calls that ship with the app."""
+    owner_only()
+    return {"cases": prepared_summaries()}
+
+
+@app.get("/api/prepared/<slug>")
+def prepared_case(slug: str):
+    """Read one shipping rehearsal, both the simulated rep and the caller's coaching."""
+    owner_only()
+    entry = next((item for item in prepared_summaries() if item["slug"] == slug), None)
+    if entry is None:
+        abort(404)
+    return {
+        "id": slug,
+        "kind": "prepared",
+        "status": "ready",
+        "scenario": load_prepared(slug),
+        "request": {
+            "description": entry["description"],
+            "starter": None,
+            "source": "A rehearsal that ships with the app",
+        },
+        "chat_url": "",
+    }
+
+
+@app.get("/api/prepared/<slug>/voice/<turn_id>")
+def prepared_voice(slug: str, turn_id: str):
+    """Read one simulated rep line from a shipping rehearsal."""
+    owner_only()
+    try:
+        scenario = load_prepared(slug)
+    except (OSError, ValueError, ValidationError):
+        abort(404)
+    line = next((turn["line"] for turn in scenario["simulator"]["turns"] if turn["id"] == turn_id), None)
+    if line is None:
+        abort(404)
+    return voice_reply(line)
 
 
 @app.get("/api/voice/bank/<turn_id>")

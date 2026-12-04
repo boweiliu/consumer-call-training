@@ -120,6 +120,33 @@ progress{display:block;width:100%;height:8px;accent-color:#557445;margin-bottom:
 .review-actions{margin-top:18px;display:flex;gap:10px}
 .recap-transcript{margin-top:14px}
 .recap-transcript p{margin:0 0 8px;overflow-wrap:anywhere}
+.prepared{margin-top:14px}
+.prepared .eyebrow{margin-bottom:8px}
+.prepared-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.prepared-card{display:flex;flex-direction:column;gap:3px;padding:13px 14px;background:var(--paper);border:1px solid var(--line);border-radius:13px;text-decoration:none}
+.prepared-card:hover{background:#e8edd8;border-color:#839876}
+.prepared-card .eyebrow{margin:0;letter-spacing:.09em}
+.prepared-card strong{display:block;font-size:.95rem;line-height:1.3}
+.prepared-card .quiet{font-size:.76rem}
+.authority{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:.9rem}
+.authority dt{font-weight:780;color:#4b604b;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}
+.authority dd{margin:0;color:var(--muted)}
+.levers{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:.9rem}
+.levers li+li{margin-top:9px}
+.levers strong{display:block;color:var(--ink);font-weight:720}
+.move-tag{margin-top:10px;font-size:.76rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6c4f20}
+.move-tag::before{content:"Their move · ";color:#93a08a}
+.last-reply{border:1px solid var(--line);background:#f2f4e8;border-radius:11px;padding:11px 13px;margin-top:12px}
+.last-reply .eyebrow{margin-bottom:6px;font-size:.66rem}
+.last-reply p:not(.eyebrow){font-size:.88rem;color:var(--muted);margin:0 0 6px}
+.last-reply p:last-child{margin-bottom:0}
+.chip.ask{background:#e2ecd2;font-size:.7rem;margin-right:5px}
+#asks-card{grid-column:1/-1}
+.asks-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;width:100%;margin-top:8px}
+.asks-cols h2{font-size:1.15rem;letter-spacing:-.025em}
+.asks-alt{color:var(--muted)}
+.asks-cols .quiet{margin:4px 0 0}
+@media(max-width:860px){.prepared-grid,.asks-cols{grid-template-columns:1fr}}
 body.call-active{background:#14231e;color:#f5f6ef}
 body.call-active .top{background:transparent;border-color:#314038}
 body.call-active .top-inner{min-height:44px}

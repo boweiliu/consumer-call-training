@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "title": "I can't pay this bill",
+  "training": {
+    "authority": {
+      "role": "Billing representative",
+      "can": [
+        "Start a financial assistance application",
+        "Set a payment plan inside a fixed grid",
+        "Run a quick eligibility screen",
+        "Note the account",
+        "Transfer to a financial counselor"
+      ],
+      "cannot": [
+        "Decide whether you qualify",
+        "Waive a balance",
+        "Advise on deadlines",
+        "Stop the account from aging"
+      ],
+      "who_can": "A financial counselor screens and decides. Patient relations takes complaints."
+    },
+    "levers": [
+      {
+        "ask": "Can you send me the financial assistance policy and its plain-language summary?",
+        "why": "Nonprofit hospitals have to publish both, and the summary is written to be understood. It names who decides and how to apply.",
+        "source": "https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4"
+      },
+      {
+        "ask": "Instead of the full application, can you run a screen to see whether I already qualify?",
+        "why": "The rule allows a hospital to use what it already knows about you. A screen is faster than paperwork and happens on the phone."
+      },
+      {
+        "ask": "Who can advise me on the deadlines, and what's that person's name?",
+        "why": "The representative says they can't advise, and that is true. It is also the end of their authority, so ask who owns the next step."
+      },
+      {
+        "ask": "If I'm approved, is there a cap on what I can be charged for this care?",
+        "why": "A hospital that grants assistance may not charge that patient more than what it typically collects for the same care.",
+        "source": "https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4"
+      },
+      {
+        "ask": "Can you note that I'm applying, and send me that note in writing?",
+        "why": "A promise that isn't on the account doesn't exist. The written note is what you point at if a collector calls."
+      }
+    ]
+  },
+  "simulator": {
+    "opening": "menu",
+    "turns": [
+      {
+        "id": "menu",
+        "stage": "Getting through",
+        "speaker": "Automated menu",
+        "line": "Thank you for calling. To make a payment, say pay. For a question about a bill, say bill. For help paying, say assistance. To hear these options again, say repeat.",
+        "moves": [
+          "greeting",
+          "routing"
+        ],
+        "replies": [
+          {
+            "text": "Assistance. I can't pay this bill.",
+            "next": "billing",
+            "feedback": "'Assistance' is a different queue from 'pay', and the difference decides whether you get a collector or a counselor.",
+            "spoken_examples": [
+              "assistance",
+              "help paying",
+              "i need financial help"
+            ]
+          },
+          {
+            "text": "Bill.",
+            "next": "billing",
+            "feedback": "The bill queue can still start an application, but it opens on your balance rather than your situation. Use the word that names what you need.",
+            "spoken_examples": [
+              "bill",
+              "question about a bill"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "billing",
+        "stage": "The application",
+        "speaker": "Billing representative",
+        "line": "You can apply for financial assistance. The application is on our website, and you'll need proof of income for everyone in the household.",
+        "moves": [
+          "official-channel"
+        ],
+        "replies": [
+          {
+            "text": "Can you mail me the application and the plain-language summary?",
+            "next": "aging",
+            "yields": [
+              "document-request",
+              "policy-document"
+            ],
+            "feedback": "The summary is the short version written to be understood, and asking for it by name is a request they handle routinely.",
+            "spoken_examples": [
+              "can you mail the application",
+              "send me the application and the summary",
+              "mail it to me"
+            ]
+          },
+          {
+            "text": "What counts as proof of income, exactly?",
+            "next": "aging",
+            "feedback": "A vague document list is where applications die. Get the specific list before you gather anything.",
+            "spoken_examples": [
+              "what counts as proof of income",
+              "what documents"
+            ]
+          },
+          {
+            "text": "I don't have reliable internet. What are my options?",
+            "next": "aging",
+            "yields": [
+              "document-request"
+            ],
+            "feedback": "By mail is a normal request. So is doing it in person at the financial desk, if you're near the hospital.",
+            "spoken_examples": [
+              "i dont have internet",
+              "no reliable internet"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aging",
+        "stage": "The clock",
+        "speaker": "Billing representative",
+        "line": "Applying doesn't stop the account from aging. There are time limits on this, and I can't advise you on those.",
+        "moves": [
+          "policy-restatement"
+        ],
+        "replies": [
+          {
+            "text": "Who can advise on the time limits? I'd like that person's name.",
+            "next": "plan",
+            "yields": [
+              "team-name",
+              "person-name"
+            ],
+            "feedback": "'I can't advise' is honest and it is the edge of this role. The name of who owns the next step is the useful thing here.",
+            "spoken_examples": [
+              "who can advise on the time limits",
+              "whos name",
+              "who can advise"
+            ]
+          },
+          {
+            "text": "Can you note on the account that I'm applying today?",
+            "next": "plan",
+            "yields": [
+              "written-summary"
+            ],
+            "feedback": "Ask them to read it back. A note you can't describe is a note you can't rely on later.",
+            "spoken_examples": [
+              "note the account that im applying",
+              "can you note it"
+            ]
+          },
+          {
+            "text": "What happens if I miss one of the deadlines?",
+            "next": "plan",
+            "feedback": "You may not get a clear answer, and a guess from this representative is worse than none. Ask who can answer it.",
+            "spoken_examples": [
+              "what happens if i miss a deadline"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "plan",
+        "stage": "The payment plan",
+        "speaker": "Billing representative",
+        "line": "While you apply, I can set you up on a payment plan today. For this balance that's 60 dollars a month, starting now.",
+        "moves": [
+          "plan-instead-of-review"
+        ],
+        "replies": [
+          {
+            "text": "If I'm approved for assistance, does the plan stop and do I get the payments back?",
+            "next": "screen",
+            "yields": [
+              "written-summary"
+            ],
+            "feedback": "Money already paid toward a balance that gets reduced is the thing people discover months later. Ask before you start paying.",
+            "spoken_examples": [
+              "if im approved does the plan stop",
+              "do i get the payments back"
+            ]
+          },
+          {
+            "text": "Before a plan, can you check whether I already qualify for help?",
+            "next": "screen",
+            "yields": [
+              "screening"
+            ],
+            "feedback": "A plan is a commitment and assistance is a review. Checking first costs ten minutes and can change the number.",
+            "spoken_examples": [
+              "can you check if i qualify first",
+              "check before a plan"
+            ]
+          },
+          {
+            "text": "Fine, I'll take the plan. I just need this to stop.",
+            "next": "screen",
+            "feedback": "Understandable, and it ends the review. The plan starts the clock on payments while the balance stays the same.",
+            "spoken_examples": [
+              "ill take the plan",
+              "fine ill take it"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "screen",
+        "stage": "The screen",
+        "speaker": "Billing representative",
+        "line": "I can run a quick screen. If you're on Medicaid, or we already have income information for you, you may qualify without the full application.",
+        "moves": [
+          "explaining"
+        ],
+        "replies": [
+          {
+            "text": "Please run it. What do you need from me right now?",
+            "next": "close",
+            "yields": [
+              "screening"
+            ],
+            "feedback": "This is the fastest legitimate route in the whole call, and most people never hear about it because they never ask.",
+            "spoken_examples": [
+              "please run it",
+              "run the screen",
+              "yes run it"
+            ]
+          },
+          {
+            "text": "If I'm approved, is there a limit on what you can charge me for this care?",
+            "next": "close",
+            "yields": [
+              "policy-document"
+            ],
+            "feedback": "There is a rule about it. Asking turns a favor into a limit, which is a better thing to hold.",
+            "spoken_examples": [
+              "is there a cap on what you can charge me",
+              "is there a limit"
+            ]
+          },
+          {
+            "text": "Will any of this affect my credit?",
+            "next": "close",
+            "feedback": "A fair worry, and usually not one this representative can answer. Ask for it in writing rather than accepting a reassurance.",
+            "spoken_examples": [
+              "will this affect my credit"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "stage": "Getting off the phone",
+        "speaker": "Billing representative",
+        "line": "I've noted the account. Anything else I can help you with today?",
+        "moves": [
+          "scripted-close"
+        ],
+        "replies": [
+          {
+            "text": "Can you email me what you noted and the counselor's number?",
+            "next": "done",
+            "yields": [
+              "written-summary",
+              "direct-number"
+            ],
+            "feedback": "You leave with a note, a name, and a number. That is what the next conversation starts from.",
+            "spoken_examples": [
+              "email me what you noted",
+              "send me the note and the number"
+            ]
+          },
+          {
+            "text": "What happens if I don't hear back?",
+            "next": "done",
+            "feedback": "Get the answer and the number now, while someone is paid to give it to you.",
+            "spoken_examples": [
+              "what if i dont hear back"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "coaching": {
+    "goal": "Leave with a screen run, an application on the way, a written note on the account, and the name of the person who decides.",
+    "prep": [
+      "The bill and the account number.",
+      "Rough income for everyone in the household, and how you'd prove it.",
+      "Whether you're on Medicaid, or were in the last year.",
+      "A pen. You are collecting a name, a number, and a date."
+    ],
+    "opening_line": "I got this bill and I can't pay it. I was told the hospital has a program for people who can't, and I'd like to apply.",
+    "hints": {
+      "menu": "Say 'assistance'. The menu's words choose which queue you land in, and the assistance queue opens on your situation instead of your balance.",
+      "billing": "Ask for the plain-language summary by name. It is the short version written to be understood, and it exists because the hospital has to publish it.",
+      "aging": "A warning about time limits with no detail is the shape of a scare. Ask who can actually advise, and get a name.",
+      "plan": "A payment plan is not a review. It starts payments and leaves the balance where it is. Ask what happens to the payments if assistance is approved.",
+      "screen": "The screen is the shortcut most people never get offered. Ask for it in those words: a check to see whether you already qualify.",
+      "close": "Whatever was noted, ask to see it. The written version is the one that can be pointed at later."
+    },
+    "takeaway": "Assistance is a process with a policy behind it, not a favor. Ask for the policy, ask for the screen, and get the note in writing."
+  },
+  "sources": [
+    {
+      "title": "IRS: financial assistance policy, section 501(r)(4)",
+      "url": "https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4",
+      "supports": "A nonprofit hospital must publish a financial assistance policy, a plain-language summary, and the method for applying, and may use information it already has to decide eligibility."
+    },
+    {
+      "title": "42 CFR 482.13: patient's rights",
+      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-G/part-482/subpart-C/section-482.13",
+      "supports": "A hospital must tell you how to file a grievance, and the answer comes in writing with a contact name and a completion date."
+    }
+  ]
+}

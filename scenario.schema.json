@@ -2,34 +2,180 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "title", "simulator", "coaching", "sources"],
+  "required": [
+    "version",
+    "title",
+    "simulator",
+    "coaching",
+    "sources"
+  ],
   "properties": {
-    "version": {"const": 1},
-    "title": {"type": "string", "minLength": 1, "maxLength": 100},
-    "simulator": {
-      "type": "object", "additionalProperties": false, "required": ["opening", "turns"],
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "training": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority",
+        "levers"
+      ],
       "properties": {
-        "opening": {"$ref": "#/$defs/id"},
-        "turns": {
-          "type": "array", "minItems": 1, "maxItems": 10,
+        "authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "can",
+            "cannot",
+            "who_can"
+          ],
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/line"
+            },
+            "can": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "$ref": "#/$defs/line"
+              }
+            },
+            "cannot": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "$ref": "#/$defs/line"
+              }
+            },
+            "who_can": {
+              "$ref": "#/$defs/line"
+            }
+          }
+        },
+        "levers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
           "items": {
-            "type": "object", "additionalProperties": false, "required": ["id", "stage", "speaker", "line", "replies"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ask",
+              "why"
+            ],
             "properties": {
-              "id": {"$ref": "#/$defs/id"},
-              "stage": {"type": "string", "minLength": 1, "maxLength": 60},
-              "speaker": {"type": "string", "minLength": 1, "maxLength": 60},
-              "line": {"$ref": "#/$defs/line"},
-              "replies": {
-                "type": "array", "minItems": 1, "maxItems": 4,
+              "ask": {
+                "$ref": "#/$defs/line"
+              },
+              "why": {
+                "$ref": "#/$defs/line"
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 1000,
+                "pattern": "^https://[^\\s]+$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "simulator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening",
+        "turns"
+      ],
+      "properties": {
+        "opening": {
+          "$ref": "#/$defs/id"
+        },
+        "turns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "stage",
+              "speaker",
+              "line",
+              "replies"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "stage": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "speaker": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "line": {
+                "$ref": "#/$defs/line"
+              },
+              "moves": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
                 "items": {
-                  "type": "object", "additionalProperties": false, "required": ["text", "next", "feedback"],
+                  "$ref": "#/$defs/move"
+                }
+              },
+              "replies": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "next",
+                    "feedback"
+                  ],
                   "properties": {
-                    "text": {"$ref": "#/$defs/line"},
-                    "next": {"$ref": "#/$defs/id"},
-                    "feedback": {"$ref": "#/$defs/line"},
+                    "text": {
+                      "$ref": "#/$defs/line"
+                    },
+                    "next": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "feedback": {
+                      "$ref": "#/$defs/line"
+                    },
                     "spoken_examples": {
-                      "type": "array", "maxItems": 8,
-                      "items": {"type": "string", "minLength": 1, "maxLength": 80}
+                      "type": "array",
+                      "maxItems": 8,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    },
+                    "yields": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "items": {
+                        "$ref": "#/$defs/yield"
+                      }
                     }
                   }
                 }
@@ -40,32 +186,114 @@
       }
     },
     "coaching": {
-      "type": "object", "additionalProperties": false, "required": ["goal", "prep", "opening_line", "hints", "takeaway"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal",
+        "prep",
+        "opening_line",
+        "hints",
+        "takeaway"
+      ],
       "properties": {
-        "goal": {"$ref": "#/$defs/line"},
-        "prep": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/line"}},
-        "opening_line": {"$ref": "#/$defs/line"},
-        "hints": {
-          "type": "object", "maxProperties": 10,
-          "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/line"}
+        "goal": {
+          "$ref": "#/$defs/line"
         },
-        "takeaway": {"$ref": "#/$defs/line"}
+        "prep": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "opening_line": {
+          "$ref": "#/$defs/line"
+        },
+        "hints": {
+          "type": "object",
+          "maxProperties": 10,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "takeaway": {
+          "$ref": "#/$defs/line"
+        }
       }
     },
     "sources": {
-      "type": "array", "maxItems": 6,
+      "type": "array",
+      "maxItems": 6,
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["title", "url", "supports"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "url",
+          "supports"
+        ],
         "properties": {
-          "title": {"type": "string", "minLength": 1, "maxLength": 100},
-          "url": {"type": "string", "maxLength": 1000, "pattern": "^https://[^\\s]+$"},
-          "supports": {"$ref": "#/$defs/line"}
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 1000,
+            "pattern": "^https://[^\\s]+$"
+          },
+          "supports": {
+            "$ref": "#/$defs/line"
+          }
         }
       }
     }
   },
   "$defs": {
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
-    "line": {"type": "string", "minLength": 1, "maxLength": 350}
-  }
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 350
+    },
+    "move": {
+      "enum": [
+        "greeting",
+        "routing",
+        "verifying",
+        "explaining",
+        "policy-restatement",
+        "official-channel",
+        "next-queue",
+        "verification-wall",
+        "plan-instead-of-review",
+        "payer-handoff",
+        "authority-limit",
+        "scripted-close"
+      ]
+    },
+    "yield": {
+      "enum": [
+        "case-number",
+        "written-summary",
+        "document-request",
+        "direct-number",
+        "team-name",
+        "person-name",
+        "account-hold",
+        "policy-document",
+        "screening",
+        "nothing"
+      ]
+    }
+  },
+  "$comment": "Call Practice scenario, training edition. Same version 1 as scenario.schema.json; every addition is optional, so a v1 case still validates. See data/documents/2026-12-04-call-practice-training-model.md."
 }

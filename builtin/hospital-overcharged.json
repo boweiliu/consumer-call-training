@@ -1,0 +1,433 @@
+{
+  "version": 1,
+  "title": "A hospital bill you think is wrong",
+  "training": {
+    "authority": {
+      "role": "Billing representative",
+      "can": [
+        "Explain the balance on the account",
+        "Take a payment or set up a plan inside a fixed grid",
+        "Request an itemized statement",
+        "Note the account",
+        "Transfer you"
+      ],
+      "cannot": [
+        "Reduce a charge by any amount",
+        "Approve a write-off",
+        "Change a billing code",
+        "Place a hold on the account"
+      ],
+      "who_can": "Patient financial services reviews charges. Patient relations takes grievances."
+    },
+    "levers": [
+      {
+        "ask": "Who reviews a charge, and can you transfer me to that team?",
+        "why": "The person on the phone usually has no authority to reduce a balance. Asking for the role that does is the move the script has no answer for."
+      },
+      {
+        "ask": "Please send a fully itemized bill: every line, with codes, quantities, and dates.",
+        "why": "The statement in the mail is a summary. A total cannot be checked; the lines can.",
+        "source": "https://www.candidclaim.com/learn/how-to-get-an-itemized-hospital-bill"
+      },
+      {
+        "ask": "Can you note that the account is under review, and read back what you typed?",
+        "why": "A hold or a note that is not written on the account did not happen. The note is the part of the call that survives."
+      },
+      {
+        "ask": "What's the reference number for this call, and the direct number for that team?",
+        "why": "A main line drops you back into the menu. A direct number and a reference make the second call a different call."
+      },
+      {
+        "ask": "How do I file a grievance?",
+        "why": "A grievance is tracked and answered in writing, with a contact name and the date. A complaint to a representative is just a note.",
+        "source": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-G/part-482/subpart-C/section-482.13"
+      }
+    ]
+  },
+  "simulator": {
+    "opening": "menu",
+    "turns": [
+      {
+        "id": "menu",
+        "stage": "Getting through",
+        "speaker": "Automated menu",
+        "line": "Thank you for calling. To make a payment, say pay. For a question about a statement, say statement. For medical records, say records. To hear these options again, say repeat.",
+        "moves": [
+          "greeting",
+          "routing"
+        ],
+        "replies": [
+          {
+            "text": "I'm calling about a statement. I think I've been overcharged.",
+            "next": "verify",
+            "feedback": "Naming a statement question routes you to billing. Saying 'overcharged' also marks the call as a dispute, which changes how it gets noted.",
+            "spoken_examples": [
+              "statement",
+              "i think i was overcharged",
+              "overcharged on a bill"
+            ]
+          },
+          {
+            "text": "Representative.",
+            "next": "verify",
+            "feedback": "Asking for a person works, and you keep the full wait. Worth doing when the menu has no option that fits your problem.",
+            "spoken_examples": [
+              "representative",
+              "talk to a person",
+              "someone please"
+            ]
+          },
+          {
+            "text": "I don't want to pay anything until I understand the charges.",
+            "next": "verify",
+            "feedback": "This sets the frame before the rep does. She hears a question coming, not a refusal.",
+            "spoken_examples": [
+              "i dont want to pay yet",
+              "understand the charges first",
+              "not paying until i understand"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "stage": "Verification",
+        "speaker": "Billing representative",
+        "line": "I can look at that with you. Could you confirm the patient's full name, date of birth, and the date of service on the statement?",
+        "moves": [
+          "verifying"
+        ],
+        "replies": [
+          {
+            "text": "Yes: name as it appears on the statement, date of birth, service on the date shown.",
+            "next": "scope",
+            "feedback": "Fast verification gets you to the account. The date of service is what narrows the search, so have it in front of you.",
+            "spoken_examples": [
+              "yes thats me",
+              "yes name and date of birth",
+              "yes i have it here"
+            ]
+          },
+          {
+            "text": "Before I do that, can you give me a reference number for this call?",
+            "next": "reference",
+            "feedback": "Reference numbers are usually created when the call connects, so this is askable. Having one means the next call can pick up here.",
+            "spoken_examples": [
+              "can i get a reference number",
+              "reference number first",
+              "case number for this call"
+            ]
+          },
+          {
+            "text": "I'd rather not give a date of birth over the phone.",
+            "next": "reference",
+            "feedback": "Verification is required to open the account, so this stalls rather than refuses. You can offer the account number from the statement instead.",
+            "spoken_examples": [
+              "i dont want to give my date of birth",
+              "i would rather not",
+              "why do you need that"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reference",
+        "stage": "Verification",
+        "speaker": "Billing representative",
+        "line": "There is a call reference on this record. Let me pull the account up first, and then I can read it to you.",
+        "moves": [
+          "verifying"
+        ],
+        "replies": [
+          {
+            "text": "That's fine. Name, date of birth, and the service date are in front of me.",
+            "next": "scope",
+            "feedback": "You gave the ask a hearing and then complied easily. That reads as organized, which is what you want her to think.",
+            "spoken_examples": [
+              "thats fine",
+              "ok i have it",
+              "sure name and date of birth"
+            ]
+          },
+          {
+            "text": "The account number off the statement is in front of me. Will that clear it instead?",
+            "next": "scope",
+            "feedback": "An account number plus the service date often clears verification without the date of birth. Offer what you have rather than what you don't.",
+            "spoken_examples": [
+              "i have the account number",
+              "account number from the statement",
+              "will the account number work"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scope",
+        "stage": "What she can see",
+        "speaker": "Billing representative",
+        "line": "I have the account. The balance is 4,812 dollars and insurance has processed it. The facility charges are per our fee schedule. I can set up a payment plan for you today.",
+        "moves": [
+          "explaining",
+          "plan-instead-of-review"
+        ],
+        "replies": [
+          {
+            "text": "Which line items make up that total?",
+            "next": "wall",
+            "feedback": "The right question, and her screen may not show line detail. If it doesn't, the itemized statement is how you get it.",
+            "spoken_examples": [
+              "what line items make up the total",
+              "can you break down the total",
+              "what am i being charged for"
+            ]
+          },
+          {
+            "text": "Before a plan, I want to understand what I'm being charged for.",
+            "next": "wall",
+            "feedback": "Declining the plan politely keeps the call on the bill. A payment plan is a close: accepting it ends the review.",
+            "spoken_examples": [
+              "before a plan i want to understand",
+              "not a plan yet",
+              "i want to understand first"
+            ]
+          },
+          {
+            "text": "Has anything on this account already been adjusted or written off?",
+            "next": "wall",
+            "feedback": "Adjustments carry reasons. Asking whether one exists is a different question from asking her to create one.",
+            "spoken_examples": [
+              "was anything adjusted",
+              "any write off",
+              "has this been adjusted"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wall",
+        "stage": "The wall",
+        "speaker": "Billing representative",
+        "line": "I can't adjust charges. That would need a review, and I don't have the authority to do it. I can send an itemized statement, or set up a plan.",
+        "moves": [
+          "authority-limit"
+        ],
+        "replies": [
+          {
+            "text": "Then who reviews it? Can you tell me that team and transfer me?",
+            "next": "route",
+            "feedback": "She cannot adjust, and she just said so. Asking for the role that can is the one move her script has no answer for.",
+            "spoken_examples": [
+              "who reviews it",
+              "who can adjust it",
+              "can you transfer me to them"
+            ]
+          },
+          {
+            "text": "Please send the itemized statement, and note that the account is under review.",
+            "next": "itemized",
+            "feedback": "A hold is only real if it is written on the account. Ask for that note in writing, not just verbally.",
+            "spoken_examples": [
+              "please send the itemized statement",
+              "note that its under review",
+              "send the statement and note it"
+            ]
+          },
+          {
+            "text": "So there's nothing you can do.",
+            "next": "done",
+            "feedback": "Accurate, and it ends the call. Her authority stops at explaining the bill. Nothing said here changes her screen.",
+            "spoken_examples": [
+              "so theres nothing you can do",
+              "nothing at all",
+              "okay"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "itemized",
+        "stage": "Getting it in writing",
+        "speaker": "Billing representative",
+        "line": "I can request the itemized statement. It usually takes five to seven business days. I can't place a hold, but I can note that you asked for it.",
+        "moves": [
+          "official-channel"
+        ],
+        "replies": [
+          {
+            "text": "Please note it, and read back what you typed.",
+            "next": "route",
+            "yields": [
+              "written-summary"
+            ],
+            "feedback": "Reading back the note is the point. The note is the only part of this call that outlives it.",
+            "spoken_examples": [
+              "read back what you typed",
+              "please note it and read it back",
+              "what did you type"
+            ]
+          },
+          {
+            "text": "What's the reference number for that request?",
+            "next": "route",
+            "yields": [
+              "case-number"
+            ],
+            "feedback": "One number ties the statement, the note, and your next call together.",
+            "spoken_examples": [
+              "whats the reference number for that",
+              "reference for the request",
+              "do i get a number"
+            ]
+          },
+          {
+            "text": "If it doesn't arrive, who do I call?",
+            "next": "route",
+            "feedback": "Ask for the team and a direct number now, while someone is still willing to give you one.",
+            "spoken_examples": [
+              "who do i call if it doesnt arrive",
+              "if it doesnt come",
+              "whos the contact"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "route",
+        "stage": "The right team",
+        "speaker": "Billing representative",
+        "line": "I'm sending this to patient financial services for review. Complaints go to patient relations. Is there anything else I can help you with?",
+        "moves": [
+          "next-queue",
+          "scripted-close"
+        ],
+        "replies": [
+          {
+            "text": "Can you give me the direct number for that team, not the main line?",
+            "next": "close",
+            "yields": [
+              "team-name",
+              "direct-number"
+            ],
+            "feedback": "A main line drops you back into the menu. A direct number makes the next call a different call.",
+            "spoken_examples": [
+              "direct number please",
+              "not the main line",
+              "can i have the direct number"
+            ]
+          },
+          {
+            "text": "What will they need from me, so I only do this once?",
+            "next": "close",
+            "yields": [
+              "written-summary"
+            ],
+            "feedback": "Getting the document list now is what stops the second dead end.",
+            "spoken_examples": [
+              "what will they need from me",
+              "what should i send",
+              "what do they need"
+            ]
+          },
+          {
+            "text": "Can I get the reference number for this call?",
+            "next": "close",
+            "yields": [
+              "case-number"
+            ],
+            "feedback": "The reference is what lets the next representative see this conversation instead of starting over.",
+            "spoken_examples": [
+              "can i get a reference number",
+              "reference number please",
+              "case number"
+            ]
+          },
+          {
+            "text": "How do I file a grievance about this?",
+            "next": "close",
+            "yields": [
+              "policy-document"
+            ],
+            "feedback": "A grievance is tracked, and the answer comes in writing with a contact name and a date.",
+            "spoken_examples": [
+              "how do i file a grievance",
+              "i want to file a grievance",
+              "complaint process"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "stage": "Getting off the phone",
+        "speaker": "Billing representative",
+        "line": "I've noted the account. Thanks for calling, and I'm sorry it took so long to get here.",
+        "moves": [
+          "scripted-close"
+        ],
+        "replies": [
+          {
+            "text": "That's all. I have the reference and the statement request. Thank you.",
+            "next": "done",
+            "feedback": "You leave with a number, a request, and a team to call. That is a finish. It is not a resolution, and it was not going to be.",
+            "spoken_examples": [
+              "thats all thank you",
+              "nothing else thanks",
+              "thank you goodbye"
+            ]
+          },
+          {
+            "text": "Read the other team's number back to me, please.",
+            "next": "done",
+            "yields": [
+              "direct-number"
+            ],
+            "feedback": "Reading the number back catches the one error that makes the next call fail.",
+            "spoken_examples": [
+              "read the number back",
+              "can you repeat the number",
+              "say the number again"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "coaching": {
+    "goal": "Leave the call with an itemized statement requested, a reference number, and the team that can actually review the bill.",
+    "prep": [
+      "The statement, with the account number and the date of service visible.",
+      "Any explanation of benefits from your insurer for the same dates.",
+      "One sentence naming what you think is wrong: a duplicate, a service you didn't get, or a charge your insurer already denied.",
+      "Pen and paper. You are going to write down a reference number and a team name."
+    ],
+    "opening_line": "I'm calling about a statement for the date on this bill. I think I've been charged for something I shouldn't have been, and I want to understand the charges before I pay.",
+    "hints": {
+      "menu": "Say 'statement' rather than 'pay'. The menu decides which team you get, and payments is not the team that reviews a bill.",
+      "verify": "Have the date of service ready. It is the field that narrows the search, and fumbling for it is what makes a call feel long.",
+      "reference": "The rep is not refusing the reference. She needs the account open before the system shows it. Let her get there, then ask again.",
+      "scope": "She is reading a balance, not a breakdown. Do not argue with a total you cannot see; get the lines instead.",
+      "wall": "'I can't adjust charges' is usually true, not a dodge. Front-line billing staff often have no authority to reduce a balance. Ask who does.",
+      "itemized": "The summary in the mail is not an itemized bill. You have to ask, and a hold is only real once it is written on the account.",
+      "route": "'Patient financial services' reviews charges. 'Patient relations' takes grievances. Get the direct number while you have someone's attention.",
+      "close": "The apology at the end is the scheduled end of the call. Use it to confirm one thing rather than to open a new one."
+    },
+    "takeaway": "The representative cannot change the bill. Ask for the role that can, and for the paper that proves you asked."
+  },
+  "sources": [
+    {
+      "title": "IRS: financial assistance policy, section 501(r)(4)",
+      "url": "https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4",
+      "supports": "Nonprofit hospitals must publish a financial assistance policy with a plain-language summary, and billing statements must name the office that can explain it."
+    },
+    {
+      "title": "42 CFR 482.13: patient's rights",
+      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-G/part-482/subpart-C/section-482.13",
+      "supports": "A hospital must tell you how to file a grievance and answer it in writing with a contact name, the steps taken, and the date. Records are available on an oral or written request."
+    },
+    {
+      "title": "Getting an itemized hospital bill",
+      "url": "https://www.candidclaim.com/learn/how-to-get-an-itemized-hospital-bill",
+      "supports": "The statement in the mail is a summary. An itemized bill lists each charge with its code, quantity, and date, and it has to be requested."
+    }
+  ]
+}

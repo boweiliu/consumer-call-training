@@ -31,6 +31,10 @@
       <div class="hub-heading">
         <h1>What call are you putting off?</h1>
       </div>
+      <div class="prepared" id="prepared-block" hidden>
+        <p class="eyebrow">Ready to practice</p>
+        <div class="prepared-grid" id="prepared-list"></div>
+      </div>
       <form id="intake-form">
         <div class="intake-grid">
           <fieldset class="starter-list">
@@ -74,6 +78,8 @@
       <div class="cards case-overview" id="case-overview" hidden>
         <article class="card"><p class="eyebrow">Your side</p><h2>Get ready</h2><ul class="review-list" id="case-prep"></ul><p class="quote small" id="case-opening"></p></article>
         <article class="card"><p class="eyebrow">Their side</p><h2>What you’ll hear</h2><p id="case-preview"></p><ul class="review-list" id="case-stages"></ul></article>
+        <article class="card" id="authority-card" hidden><p class="eyebrow">Who answers</p><h2 id="authority-role"></h2><dl class="authority"><dt>Can</dt><dd id="authority-can"></dd><dt>Cannot</dt><dd id="authority-cannot"></dd><dt>Who can</dt><dd id="authority-who"></dd></dl></article>
+        <article class="card" id="levers-card" hidden><p class="eyebrow">Worth asking for</p><h2>The asks</h2><ol class="levers" id="levers-list"></ol></article>
       </div>
       <details class="sources" id="case-original" hidden><summary>Your original request</summary><p id="case-description"></p></details>
       <details class="sources" id="case-sources" hidden><summary>Sources and what’s simulated</summary><p>The dialogue and route are a rehearsal. The actual provider may handle this differently.</p><ul id="case-source-list"></ul></details>
@@ -153,8 +159,14 @@
           <progress id="progress" aria-label="Call progress"></progress>
           <p id="speaker" class="eyebrow"></p>
           <p id="prompt" class="quote" aria-live="polite"></p>
+          <p class="move-tag" id="move-tag" hidden></p>
           <button type="button" class="listen" id="listen"><span aria-hidden="true">▶</span> <span id="listen-label">Play voice</span></button>
           <p class="quiet" id="audio-status" role="status"></p>
+          <div class="last-reply" id="last-reply" hidden>
+            <p class="eyebrow">Last reply</p>
+            <p id="last-feedback"></p>
+            <p class="asks" id="last-asks"></p>
+          </div>
           <div class="choices-area"><h2>What would you say?</h2><p class="quiet">Try it out loud, then pick your reply.</p><div id="choices"></div></div>
         </div>
         <aside class="coach"><p class="eyebrow">Keep handy</p><h2 id="coach-title">Your call notes</h2><p id="coach-copy"></p><a class="text-link" id="practice-guide" href="#map">See the call map →</a></aside>
@@ -195,6 +207,7 @@
       <div class="cards">
         <article class="card"><p class="eyebrow">What happened</p><h2>Your call recap</h2><ul class="review-list" id="review-list"></ul></article>
         <article class="card"><p class="eyebrow">Take this with you</p><h2>A line to keep handy</h2><p class="quote small" id="takeaway"></p><p class="quiet">In a real call, aim to leave with a clear next action.</p></article>
+        <article class="card" id="asks-card" hidden><p class="eyebrow">Leverage</p><div class="asks-cols"><div><h2>What you asked for</h2><ul class="review-list" id="asks-got"></ul></div><div id="asks-missing-wrap"><h2 class="asks-alt">Also possible</h2><p class="quiet">A call like this can produce these too.</p><ul class="review-list quiet-list" id="asks-missing"></ul></div></div></article>
       </div>
       <div class="review-actions"><a class="button primary" id="retry" href="#practice" data-start="full">Try again</a><a class="button secondary" id="review-back" href="#bank">Back to bank example</a></div>
       <details class="sources recap-transcript" id="recap-transcript" hidden><summary>What was said</summary><ol id="recap-transcript-lines"></ol></details>

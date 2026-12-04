@@ -4,10 +4,23 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA = Path("data/.apps/consumer-call-training")
+PREPARED = ROOT / "builtin"
 CASE_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
+MOVES = frozenset({
+    "greeting", "routing", "verifying", "explaining", "policy-restatement",
+    "official-channel", "next-queue", "verification-wall",
+    "plan-instead-of-review", "payer-handoff", "authority-limit", "scripted-close",
+})
+YIELDS = frozenset({
+    "case-number", "written-summary", "document-request", "direct-number",
+    "team-name", "person-name", "account-hold", "policy-document",
+    "screening", "nothing",
+})
 VALIDATOR = Draft202012Validator(json.loads((ROOT / "scenario.schema.json").read_text()))
 STARTERS = {
     "hospital": "I think I was overcharged on my hospital bill.",
@@ -49,6 +62,41 @@ def validate_case(scenario):
     if not set(turns) <= reachable:
         raise ValueError("Every turn must have a way to finish.")
     return scenario
+
+
+def load_prepared(slug: str):
+    """Read one rehearsal that ships with the app."""
+    if not SLUG.fullmatch(slug) or len(slug) > 32:
+        raise ValueError("Unknown prepared call.")
+    return validate_case(read_json(PREPARED / f"{slug}.json"))
+
+
+def prepared_summaries():
+    """List the rehearsals that ship with the app, skipping any that won't load."""
+    try:
+        entries = read_json(PREPARED / "index.json")
+    except (OSError, ValueError):
+        return []
+    summaries = []
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict):
+            continue
+        slug = entry.get("slug")
+        if not isinstance(slug, str):
+            continue
+        try:
+            scenario = load_prepared(slug)
+        except (OSError, ValueError, ValidationError):
+            continue
+        summaries.append({
+            "slug": slug,
+            "eyebrow": str(entry.get("eyebrow") or ""),
+            "description": str(entry.get("description") or ""),
+            "title": scenario["title"],
+            "goal": scenario["coaching"]["goal"],
+            "turns": len(scenario["simulator"]["turns"]),
+        })
+    return summaries
 
 
 def build_prompt(case_id: str) -> str:

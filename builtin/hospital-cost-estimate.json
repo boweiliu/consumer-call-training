@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "title": "What will this surgery cost me?",
+  "training": {
+    "authority": {
+      "role": "Financial clearance representative",
+      "can": [
+        "Price a procedure once they have the code",
+        "Give a written range based on past averages",
+        "Quote last year's numbers",
+        "Transfer to the team that handles estimates"
+      ],
+      "cannot": [
+        "Promise a final price",
+        "Tell you what your plan will pay",
+        "Produce a good faith estimate for an insured patient",
+        "Price anything without a procedure code"
+      ],
+      "who_can": "The surgeon's office supplies the code. Your insurer decides what it pays. Financial clearance writes the estimate."
+    },
+    "levers": [
+      {
+        "ask": "What's the CPT code, and can you tell me the planned place of service?",
+        "why": "Nothing can be priced without a code. The surgeon's office has it, not the hospital billing line."
+      },
+      {
+        "ask": "Please send the estimate in writing, and list what it leaves out.",
+        "why": "A range you can read later is worth more than a number said out loud on a call, and the exclusions are where the surprise comes from."
+      },
+      {
+        "ask": "Is this a good faith estimate? If not, what is this document called?",
+        "why": "A good faith estimate is a specific thing, mostly for people without insurance, and a bill far above it can be disputed. A 'range' is not that.",
+        "source": "https://www.cms.gov/nosurprises/consumers/understanding-costs-in-advance"
+      },
+      {
+        "ask": "Which of these charges bill separately: the surgeon, anesthesia, radiology, the lab?",
+        "why": "A hospital bill is often several bills. A facility estimate can be accurate and still be half of what arrives."
+      },
+      {
+        "ask": "Who tells me what I'll actually owe after insurance?",
+        "why": "The hospital can price the charge. Only your plan can turn that into your share, and that is a different conversation."
+      }
+    ]
+  },
+  "simulator": {
+    "opening": "menu",
+    "turns": [
+      {
+        "id": "menu",
+        "stage": "Getting through",
+        "speaker": "Automated menu",
+        "line": "Thank you for calling. To schedule or change an appointment, say scheduling. For a price estimate, say estimate. For a bill you already received, say bill.",
+        "moves": [
+          "greeting",
+          "routing"
+        ],
+        "replies": [
+          {
+            "text": "Estimate. I have a surgery scheduled and I want to know what it will cost.",
+            "next": "queue",
+            "feedback": "'Estimate' is the word this menu routes to the priced team. 'Bill' would send you to the team that handles accounts you already owe.",
+            "spoken_examples": [
+              "estimate",
+              "i want a price estimate",
+              "what will it cost"
+            ]
+          },
+          {
+            "text": "Bill.",
+            "next": "queue",
+            "feedback": "The wrong queue costs you a transfer later, and the second team starts the questions over. Say the word the menu knows.",
+            "spoken_examples": [
+              "bill",
+              "billing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "queue",
+        "stage": "First handoff",
+        "speaker": "Patient access representative",
+        "line": "Estimates are handled by financial clearance. I can transfer you, or you can submit the request on our website and wait five to seven business days for a reply.",
+        "moves": [
+          "next-queue",
+          "official-channel"
+        ],
+        "replies": [
+          {
+            "text": "I'll take the transfer. Can I get a reference number first?",
+            "next": "code",
+            "yields": [
+              "case-number"
+            ],
+            "feedback": "Asking for the number before the transfer is the difference between one call and three.",
+            "spoken_examples": [
+              "ill take the transfer",
+              "transfer me",
+              "can i get a reference number first"
+            ]
+          },
+          {
+            "text": "What information will the next team need from me?",
+            "next": "code",
+            "feedback": "The list is short and you probably don't have all of it. Better to learn that now than at the desk.",
+            "spoken_examples": [
+              "what information will they need",
+              "what do they need from me"
+            ]
+          },
+          {
+            "text": "I'll just use the website.",
+            "next": "code",
+            "feedback": "The form asks the same questions, without anyone to answer yours. It's a fine choice if you already have the code.",
+            "spoken_examples": [
+              "ill use the website",
+              "just do it online"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "stage": "The paperwork wall",
+        "speaker": "Financial clearance representative",
+        "line": "I need the procedure code from your surgeon's office, the date of service, and your insurance information. Without a code I can't price anything.",
+        "moves": [
+          "verification-wall"
+        ],
+        "replies": [
+          {
+            "text": "I don't have a code. What exactly do I ask the surgeon's office for?",
+            "next": "range",
+            "feedback": "Ask for the CPT code, the planned place of service, and whether it's the facility fee or the surgeon's fee. Three questions, one email.",
+            "spoken_examples": [
+              "i dont have a code",
+              "what do i ask the surgeon",
+              "what exactly do i ask for"
+            ]
+          },
+          {
+            "text": "Can you get the code from the surgeon's office yourself?",
+            "next": "range",
+            "feedback": "Sometimes they will, and often they can't leave their desk to do it. Either way, the code is the thing standing between you and a number.",
+            "spoken_examples": [
+              "can you get the code yourself",
+              "can you call the surgeon"
+            ]
+          },
+          {
+            "text": "Then give me a rough number without the code.",
+            "next": "range",
+            "feedback": "A number without a code is a guess that sounds like an answer. You will remember it as the price.",
+            "spoken_examples": [
+              "give me a rough number anyway",
+              "without the code"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "range",
+        "stage": "The number arrives",
+        "speaker": "Financial clearance representative",
+        "line": "With the code I can give you last year's average for that procedure, but it isn't a promise. It covers the facility only. The surgeon, anesthesia, and radiology bill separately.",
+        "moves": [
+          "explaining"
+        ],
+        "replies": [
+          {
+            "text": "Send me that in writing, and list everything it leaves out.",
+            "next": "gfe",
+            "yields": [
+              "written-summary"
+            ],
+            "feedback": "A written range with the exclusions named is what lets you spot the gap when the bills arrive.",
+            "spoken_examples": [
+              "send it in writing",
+              "send me that and the exclusions",
+              "email it to me"
+            ]
+          },
+          {
+            "text": "Which of those separate bills should I expect, and roughly how much?",
+            "next": "gfe",
+            "feedback": "This is the question that turns one estimate into a budget. Expect a referral to each biller, which is itself the answer.",
+            "spoken_examples": [
+              "which bills come separately",
+              "what else will i get billed for"
+            ]
+          },
+          {
+            "text": "So the number you just gave me is wrong.",
+            "next": "gfe",
+            "feedback": "It's a range, and ranges are meant to be beaten or missed. 'Wrong' invites an argument; 'what would make it higher' gets information.",
+            "spoken_examples": [
+              "so the number is wrong"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gfe",
+        "stage": "The word for it",
+        "speaker": "Financial clearance representative",
+        "line": "A good faith estimate is a separate process. It's for people who are uninsured or paying cash. Since you're insured, this is what you get.",
+        "moves": [
+          "policy-restatement"
+        ],
+        "replies": [
+          {
+            "text": "So what is this document actually called, and what's it based on?",
+            "next": "close",
+            "yields": [
+              "policy-document"
+            ],
+            "feedback": "Naming the document tells you what it is worth. An average is not a quote, and knowing that now is worth more later.",
+            "spoken_examples": [
+              "what is this document called",
+              "is this a good faith estimate"
+            ]
+          },
+          {
+            "text": "Then who tells me what I'll actually owe after insurance?",
+            "next": "close",
+            "yields": [
+              "team-name"
+            ],
+            "feedback": "The hospital prices the charge. Your plan turns it into your share. That second conversation is the one that matters to your budget.",
+            "spoken_examples": [
+              "who tells me what i owe after insurance",
+              "who tells me my share"
+            ]
+          },
+          {
+            "text": "If the real bill is much higher than your number, what do I do?",
+            "next": "close",
+            "yields": [
+              "policy-document"
+            ],
+            "feedback": "Ask while the estimate is fresh. The answer is a process with a name, and you want to know it before you need it.",
+            "spoken_examples": [
+              "what if the bill is higher"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "stage": "Getting off the phone",
+        "speaker": "Financial clearance representative",
+        "line": "I've sent the range to your email. Is there anything else I can help you with today?",
+        "moves": [
+          "scripted-close"
+        ],
+        "replies": [
+          {
+            "text": "What's the reference number for this call, in case I have to come back?",
+            "next": "done",
+            "yields": [
+              "case-number"
+            ],
+            "feedback": "Estimates get re-run when the plan changes. A reference means the next call is a revision, not a new request.",
+            "spoken_examples": [
+              "whats the reference number",
+              "reference number for this call"
+            ]
+          },
+          {
+            "text": "That's all, thank you.",
+            "next": "done",
+            "feedback": "You leave with a range and a list of exclusions. That is more than most people get, and less than a promise.",
+            "spoken_examples": [
+              "thats all thank you",
+              "thank you"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "coaching": {
+    "goal": "Leave with a written estimate, the procedure code, the list of separate bills, and the name of who can tell you your share after insurance.",
+    "prep": [
+      "The date of the surgery and the surgeon's office phone number.",
+      "Your insurance card, with the plan name and member number.",
+      "A request ready for the surgeon's office: the CPT code and the planned place of service.",
+      "Somewhere to write the code down. Everything else follows from it."
+    ],
+    "opening_line": "I have surgery scheduled on the date I was given, and I want to know what it's going to cost me before I go in.",
+    "hints": {
+      "menu": "Say 'estimate'. The menu's words decide which team you reach, and the team that prices procedures is not the team that handles bills.",
+      "queue": "Prediction before the transfer: ask what the next team will need. You are about to be asked for a code you probably don't have.",
+      "code": "The code comes from the surgeon's office, not the hospital. Ask for the CPT code and the place of service in one message.",
+      "range": "Write down what the range leaves out. The exclusions are where the surprise lives, not in the number.",
+      "gfe": "'That's for uninsured patients' is usually accurate. It is also the end of what this representative can tell you, so ask what the document is called.",
+      "close": "Estimates change when your plan or the plan of care changes. The reference number is what makes the next call a revision."
+    },
+    "takeaway": "No one on this call can promise a price. Get the code, get it in writing, and get the list of bills that arrive separately."
+  },
+  "sources": [
+    {
+      "title": "CMS: understanding costs in advance",
+      "url": "https://www.cms.gov/nosurprises/consumers/understanding-costs-in-advance",
+      "supports": "Providers must usually give an uninsured or self-pay patient a good faith estimate, and a bill at least 400 dollars above it may be disputed."
+    },
+    {
+      "title": "IRS: financial assistance policy, section 501(r)(4)",
+      "url": "https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4",
+      "supports": "A nonprofit hospital must state the basis it uses for the amounts it charges patients."
+    }
+  ]
+}

@@ -20,3 +20,25 @@ The coaching side has a concrete goal, a checklist of things to prepare, an open
 
 Run `uv run --no-sync python .external_worktrees/consumer-call-training/write_case.py <id>` from the workspace root with the JSON on stdin. The command validates references between turns and coaching before making the result visible. Generated lines use the same offline voice and stay readable if Flite isn’t installed. Never publish or copy request records into this app’s source history.
 
+## Teaching leverage
+
+A rehearsal teaches two things: what the representative is doing, and what the caller can ask for. Four optional additions to a scenario carry that, and a case without them behaves exactly as before.
+
+- **`training.authority`** — the role that answers, what it can do, what it cannot, and who can. Shown before the call, because the most useful fact in a nervous call is that this person is not the one who decides.
+- **`training.levers`** — up to five asks worth making on this call, each with one line of why it works.
+- **`moves`** on a simulator turn — the tactic the rep is using, from the closed list in the schema, shown under their line as **Their move**.
+- **`yields`** on a caller reply — what that reply asks for, from the closed list. The recap lists what the caller asked for and what else the call could have produced.
+
+`yields` records what the caller’s move *asked for*, not what the rep granted. Asking is the part the caller controls, and the two come apart often enough that conflating them would teach the wrong lesson.
+
+## Prepared calls
+
+`builtin/` holds rehearsals that ship with the app, listed in `builtin/index.json` and served from `/api/prepared`. They appear on the hub under **Ready to practice** and need no chat round trip. They are content, not request records, so they belong in this checkout.
+
+```bash
+.external_worktrees/consumer-call-training/.venv/bin/python \
+    .external_worktrees/consumer-call-training/check_cases.py
+```
+
+The checker validates every prepared call against `scenario.schema.json`, enforces one hint per turn and a path to the end, and reports any reply with no spoken example. A prepared call reachable by the Voice-only button needs a spoken example on every reply, or the call cannot recognize an answer.
+

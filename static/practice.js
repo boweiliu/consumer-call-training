@@ -16,7 +16,34 @@ let pollDeadline = 0;
 let submitting = false;
 let attempt;
 const casePattern = /^case\/([0-9a-f-]{36})$/;
+const preparedPattern = /^prepared\/([a-z0-9-]+)$/;
 const ranks = {menu:1, clarify:1, verify:2, details:3, transfer:4, dropped:4, followup:5};
+const MOVES = {
+  "greeting":"Opening the call",
+  "routing":"Routing you",
+  "verifying":"Checking who you are",
+  "explaining":"Explaining the account",
+  "policy-restatement":"Restating the policy",
+  "official-channel":"“Use the official channel”",
+  "next-queue":"Passing you on",
+  "verification-wall":"Can’t see it without something you don’t have",
+  "plan-instead-of-review":"Offering a payment plan",
+  "payer-handoff":"“That’s your insurance”",
+  "authority-limit":"The limit of their authority",
+  "scripted-close":"The scheduled close",
+};
+const YIELDS = {
+  "case-number":"a reference number",
+  "written-summary":"it in writing",
+  "document-request":"the document sent",
+  "direct-number":"a direct number",
+  "team-name":"the team that decides",
+  "person-name":"a person to ask for",
+  "account-hold":"a note on the account",
+  "policy-document":"the policy, or the process",
+  "screening":"a qualification check",
+  "nothing":"nothing",
+};
 const ready = fetch("/static/stages.json").then(async (response) => {
   if (!response.ok) throw new Error("Practice is unavailable.");
   scenes = await response.json();
@@ -50,11 +77,18 @@ $("listen").addEventListener("click", async () => {
 function begin(mode, useVoice = false) {
   const selected = mode === "generated" ? currentCase : null;
   const stage = selected?.scenario?.simulator?.opening || (mode === "transfer" ? "transfer" : "menu");
-  session = {mode, case:selected, stage, notes:[], turn:1, voice:useVoice, transcript:[], endedEarly:false};
+  session = {mode, case:selected, stage, notes:[], turn:1, voice:useVoice, transcript:[], endedEarly:false, asked:[], last:null};
 }
 
 function voiceUrl(run, stage) {
-  return run.case ? "/api/cases/" + run.case.id + "/voice/" + stage : "/api/voice/bank/" + stage;
+  if (!run.case) return "/api/voice/bank/" + stage;
+  return run.case.kind === "prepared"
+    ? "/api/prepared/" + run.case.id + "/voice/" + stage
+    : "/api/cases/" + run.case.id + "/voice/" + stage;
+}
+
+function caseHref(model) {
+  return model?.kind === "prepared" ? "#prepared/" + model.id : "#case/" + model?.id;
 }
 
 function currentScene() {
@@ -62,13 +96,16 @@ function currentScene() {
   const turn = generated?.simulator.turns.find((item) => item.id === session.stage);
   return turn ? {
     stage:turn.stage, speaker:turn.speaker, prompt:turn.line, coach:generated.coaching.hints[session.stage],
-    choices:turn.replies.map((reply) => [reply.text, reply.next, reply.feedback, reply.spoken_examples]),
+    moves:turn.moves || [],
+    choices:turn.replies.map((reply) => [reply.text, reply.next, reply.feedback, reply.spoken_examples, reply.yields || []]),
   } : scenes?.[session.stage];
 }
 
 function advance(reply) {
-  const [, next, note] = reply;
-  if (session.notes.at(-1) !== note) session.notes.push(note);
+  const [, next, note, , yields = []] = reply;
+  if (note && session.notes.at(-1) !== note) session.notes.push(note);
+  for (const key of yields) if (!session.asked.includes(key)) session.asked.push(key);
+  session.last = {note, yields};
   if (next === "done") return false;
   session.stage = next;
   session.turn++;
@@ -94,8 +131,8 @@ function practice() {
   const scene = currentScene();
   $("run-title").textContent = generated?.title || (quick ? "The transfer" : "A duplicate charge");
   $("run-intro").textContent = generated?.coaching.goal || (quick ? "You’ve reached a rep. They’re sending you to another team." : "One purchase at Harbor Books appears twice. Find the team that can review it.");
-  $("end-practice").href = generated ? "#case/" + session.case.id : "#bank";
-  $("practice-guide").href = generated ? "#case/" + session.case.id : "#map";
+  $("end-practice").href = generated ? caseHref(session.case) : "#bank";
+  $("practice-guide").href = generated ? caseHref(session.case) : "#map";
   $("practice-guide").textContent = generated ? "See your call prep →" : "See the call map →";
   $("stage").textContent = scene.stage;
   $("position").textContent = generated ? "Turn " + session.turn : rank + " of " + max;
@@ -104,6 +141,10 @@ function practice() {
   if (!generated) $("progress").value = rank;
   $("speaker").textContent = scene.speaker;
   $("prompt").textContent = "“" + scene.prompt + "”";
+  const moves = (scene.moves || []).map((key) => MOVES[key]).filter(Boolean);
+  $("move-tag").hidden = !moves.length;
+  $("move-tag").textContent = moves.join(" · ");
+  renderLastReply();
   $("coach-copy").textContent = scene.coach;
   $("audio-status").textContent = "";
   $("choices").replaceChildren(...scene.choices.map((reply) => {
@@ -241,6 +282,41 @@ $("call-mic").addEventListener("click", async () => {
   }
 });
 
+function renderLastReply() {
+  const last = session?.last;
+  const asks = (last?.yields || []).filter((key) => key !== "nothing" && YIELDS[key]);
+  $("last-reply").hidden = !last || (!last.note && !asks.length);
+  $("last-feedback").textContent = last?.note || "";
+  $("last-feedback").hidden = !last?.note;
+  $("last-asks").replaceChildren(...asks.map((key) => {
+    const chip = document.createElement("span");
+    chip.className = "chip ask";
+    chip.textContent = "you asked for " + YIELDS[key];
+    return chip;
+  }));
+  $("last-asks").hidden = !asks.length;
+}
+
+function renderAsks() {
+  const scenario = session?.case?.scenario;
+  $("asks-card").hidden = !scenario;
+  if (!scenario) return;
+  const available = [...new Set(scenario.simulator.turns.flatMap((turn) =>
+    turn.replies.flatMap((reply) => reply.yields || [])))].filter((key) => key !== "nothing");
+  const asked = session.asked.filter((key) => key !== "nothing" && YIELDS[key]);
+  const missing = available.filter((key) => !asked.includes(key));
+  const fill = (id, keys, fallback) => {
+    $(id).replaceChildren(...(keys.length ? keys : [fallback]).map((text) => {
+      const item = document.createElement("li");
+      item.textContent = keys.length ? YIELDS[text] : text;
+      return item;
+    }));
+  };
+  fill("asks-got", asked, "Nothing was asked for. A call like this can end without a single ask.");
+  fill("asks-missing", missing, "You asked for everything this call had to give.");
+  $("asks-missing-wrap").hidden = !missing.length;
+}
+
 function review() {
   $("review-title").textContent = session.endedEarly ? "Call ended." : "Practice complete.";
   $("review-intro").textContent = session.endedEarly ? "You ended the call. Here’s what you can take into another try." : session.case ? session.case.scenario.coaching.goal : session.mode === "transfer" ? "You rehearsed the handoff and what to ask before hanging up." : "You rehearsed how to describe the charge and follow up.";
@@ -251,10 +327,11 @@ function review() {
     return item;
   }));
   $("takeaway").textContent = "“" + (session.case?.scenario.coaching.takeaway || "Could you connect me to disputes? If the call drops, how do I reach them?") + "”";
+  renderAsks();
   $("retry").dataset.start = session.mode;
   $("retry").toggleAttribute("data-voice", session.voice);
   $("retry").href = session.voice ? "#call" : "#practice";
-  $("review-back").href = session.case ? "#case/" + session.case.id : "#bank";
+  $("review-back").href = session.case ? caseHref(session.case) : "#bank";
   $("review-back").textContent = session.case ? "Back to call prep" : "Back to bank example";
   $("recap-transcript").hidden = !session.transcript.length;
   $("recap-transcript").open = false;
@@ -350,6 +427,25 @@ function renderCase(data) {
   $("case-opening").textContent = "“" + coaching.opening_line + "”";
   $("case-preview").textContent = "“" + simulator.turns.find((turn) => turn.id === simulator.opening).line + "”";
   listOf("case-stages", [...new Set(simulator.turns.map((turn) => turn.stage))]);
+  $("case-original").querySelector("summary").textContent = data.kind === "prepared" ? "This situation" : "Your original request";
+  const training = data.scenario.training;
+  $("authority-card").hidden = !training;
+  $("levers-card").hidden = !training;
+  if (training) {
+    $("authority-role").textContent = training.authority.role;
+    $("authority-can").textContent = training.authority.can.join(" · ");
+    $("authority-cannot").textContent = training.authority.cannot.join(" · ");
+    $("authority-who").textContent = training.authority.who_can;
+    $("levers-list").replaceChildren(...training.levers.map((lever) => {
+      const item = document.createElement("li");
+      const ask = document.createElement("strong");
+      ask.textContent = lever.ask;
+      const why = document.createElement("span");
+      why.textContent = lever.why;
+      item.append(ask, why);
+      return item;
+    }));
+  }
   $("case-source-list").replaceChildren(...sources.map((source) => {
     const item = document.createElement("li");
     const link = document.createElement("a");
@@ -360,6 +456,46 @@ function renderCase(data) {
     item.append(link, " · " + source.supports);
     return item;
   }));
+}
+
+async function loadPrepared(slug, version) {
+  try {
+    const response = await fetch("/api/prepared/" + slug);
+    if (!response.ok) throw new Error(response.status === 404 ? "This practice call couldn’t be found." : "Couldn’t open this practice call.");
+    const result = await response.json();
+    if (version !== viewVersion) return;
+    currentCase = result;
+    renderCase(result);
+  } catch (error) {
+    if (version !== viewVersion) return;
+    $("case-status").textContent = error.message || "Couldn’t open this practice call.";
+    $("check-case").hidden = false;
+  }
+}
+
+async function loadPreparedList() {
+  try {
+    const response = await fetch("/api/prepared");
+    if (!response.ok) return;
+    const {cases = []} = await response.json();
+    if (!cases.length) return;
+    $("prepared-list").replaceChildren(...cases.map((item) => {
+      const link = document.createElement("a");
+      link.className = "prepared-card";
+      link.href = "#prepared/" + item.slug;
+      const eyebrow = document.createElement("span");
+      eyebrow.className = "eyebrow";
+      eyebrow.textContent = item.eyebrow || "Prepared call";
+      const title = document.createElement("strong");
+      title.textContent = item.description || item.title;
+      const meta = document.createElement("span");
+      meta.className = "quiet";
+      meta.textContent = item.turns + " turns · who answers, what they can’t do, what to ask for";
+      link.append(eyebrow, title, meta);
+      return link;
+    }));
+    $("prepared-block").hidden = false;
+  } catch { /* The rest of the hub works without the prepared calls. */ }
 }
 
 async function loadCase(id, version) {
@@ -400,7 +536,8 @@ async function show() {
   stopVoice();
   const target = location.hash.slice(1);
   const caseId = target.match(casePattern)?.[1];
-  let view = caseId ? "case" : ["bank", "map", "practice", "call", "review"].includes(target) ? target : "home";
+  const preparedSlug = target.match(preparedPattern)?.[1];
+  let view = caseId || preparedSlug ? "case" : ["bank", "map", "practice", "call", "review"].includes(target) ? target : "home";
   if (view === "review" && session?.stage !== "done") view = "bank";
   if (["practice","call"].includes(view) && !scenes && !session?.case) view = "bank";
   if (view !== "call") clearCall();
@@ -428,14 +565,16 @@ async function show() {
   if (!$("latest-case").hidden) $("latest-case").href = "#case/" + lastCase;
   if (view === "case") {
     pollDeadline = Date.now() + 180_000;
-    if (currentCase?.id === caseId) renderCase(currentCase);
+    if (!preparedSlug && currentCase?.id === caseId) renderCase(currentCase);
+    else if (preparedSlug && currentCase?.kind === "prepared" && currentCase.id === preparedSlug) renderCase(currentCase);
     else {
       currentCase = undefined;
       $("case-title").textContent = "Opening your call";
       $("case-status").textContent = "Checking the request…";
       for (const id of ["case-chat","case-original","case-overview","case-sources","start-case","start-case-voice","check-case"]) $(id).hidden = true;
     }
-    loadCase(caseId, version);
+    if (preparedSlug) loadPrepared(preparedSlug, version);
+    else loadCase(caseId, version);
   }
   if (target !== "content") window.scrollTo(0, 0);
 }
@@ -454,4 +593,5 @@ window.addEventListener("hashchange", show);
 window.addEventListener("pagehide", clearCall);
 window.addEventListener("pageshow", (event) => { if (event.persisted) show(); });
 syncBuildButton();
+loadPreparedList();
 show();

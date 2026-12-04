@@ -25,49 +25,45 @@
   </header>
   <main id="content" class="wrap">
     <section id="home-view" data-view="home">
-      <div class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="dot"></span> Your practice room</p>
-          <h1>Make the first call<br> here.</h1>
-          <p class="lede">Try the words out loud. Get through a phone menu, talk to a practice rep, and know what to ask before you hang up.</p>
-          <a class="button primary" href="#practice" data-start="full">Start a practice call <span aria-hidden="true">→</span></a>
-          <p class="quiet hero-note">No real calls. No microphone needed.</p>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 358 300">
-            <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#fff" opacity=".12"/></pattern></defs>
-            <path fill="url(#grid)" d="M0 0h358v300H0z"/>
-            <circle cx="181" cy="147" r="117" fill="none" stroke="#e0edb8" opacity=".18"/>
-            <circle cx="181" cy="147" r="90" fill="none" stroke="#e0edb8" opacity=".30"/>
-            <circle cx="181" cy="147" r="61" fill="#dbeaa8"/>
-            <path d="M150 123c4-5 10-7 13-4l11 15c2 4-2 7-6 10 5 10 12 16 21 21 3-4 7-9 11-7l16 10c4 3 2 9-2 13-4 5-11 7-18 5-14-4-26-12-36-23-11-11-17-24-17-32 0-4 3-7 7-8Z" fill="#20372c"/>
-            <path d="M192 118c11 4 19 12 22 22m-18-32c16 5 28 16 32 30" fill="none" stroke="#20372c" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M37 239h26m-13-13v26m257-196h21m-10-10v20" stroke="#dbeaa8" stroke-linecap="round" opacity=".65"/>
-            <circle cx="107" cy="81" r="4" fill="#eac88b"/><circle cx="246" cy="230" r="4" fill="#dbeaa8"/>
-          </svg>
-          <div class="line-label"><span class="dot"></span> PRACTICE LINE <span class="line-id">01</span></div>
-        </div>
+      <div class="hub-heading">
+        <h1>Choose what to practice</h1>
+        <p>Say it out loud. No real call or microphone.</p>
       </div>
 
       <div class="section-head">
-        <div><p class="eyebrow">01 / Banking</p><h2>Choose what to practice</h2></div>
-        <p id="practice-status" class="quiet"></p>
+        <div><p class="eyebrow">Banking</p><h2>A duplicate credit card charge</h2></div>
+        <p id="practice-status" class="quiet" role="status"></p>
       </div>
-      <div class="cards">
-        <article class="card">
-          <div class="card-meta"><span class="chip">Full call</span><span class="quiet">About 3 min</span></div>
-          <h3>“I was charged twice.”</h3>
-          <p>Get a posted duplicate charge to the right team and confirm what happens next.</p>
-          <a class="button secondary" href="#practice" data-start="full">Practice the full call <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="card">
-          <div class="card-meta"><span class="chip tint">One moment</span><span class="quiet">About 1 min</span></div>
-          <h3>“I’ll have to transfer you.”</h3>
-          <p>Ask to be connected and get a way back if the line drops.</p>
-          <a class="button secondary" href="#practice" data-start="transfer">Practice the transfer <span aria-hidden="true">→</span></a>
-        </article>
+      <div class="hub-grid">
+        <div class="exercises">
+          <article class="card exercise">
+            <div class="exercise-copy">
+              <p class="exercise-meta"><span class="chip">Full call</span><span class="quiet">About 3 min</span></p>
+              <h3>“I was charged twice.”</h3>
+              <p>Get through the menu, explain the charge, and confirm what happens next.</p>
+            </div>
+            <a class="button primary" href="#practice" data-start="full">Practice the full call <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="card exercise">
+            <div class="exercise-copy">
+              <p class="exercise-meta"><span class="chip tint">One moment</span><span class="quiet">About 1 min</span></p>
+              <h3>“I’ll have to transfer you.”</h3>
+              <p>Ask to be connected and get a way back if the line drops.</p>
+            </div>
+            <a class="button secondary" href="#practice" data-start="transfer">Practice the transfer <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+        <aside class="route-preview" aria-labelledby="route-title">
+          <div class="route-heading">
+            <h3 id="route-title">Call map</h3>
+            <a class="text-link route-link" href="#map">Explore the call map <span aria-hidden="true">→</span></a>
+          </div>
+          <p>See who you’ll reach and what they may ask.</p>
+          <ol class="route-stages">
+            <li>Phone menu</li><li>Identity check</li><li>First rep</li><li>Transfer</li><li>Next action</li>
+          </ol>
+        </aside>
       </div>
-      <aside class="map-strip"><div><strong>Want to see the route first?</strong><p>Walk through the menu, the handoff, and what the rep may need from you.</p></div><a href="#map" class="text-link">Explore the call map <span aria-hidden="true">→</span></a></aside>
     </section>
 
     <section data-view="map" hidden>

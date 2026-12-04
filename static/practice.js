@@ -98,7 +98,7 @@ async function show() {
   if (view === "home") {
     let last;
     try { last = localStorage.getItem("call-practice:last"); } catch { /* Optional. */ }
-    $("practice-status").textContent = !scenes ? "Practice is temporarily unavailable." : last ? (last === "transfer" ? "Last practiced: the transfer" : "Last practiced: the full call") : "2 ways to practice";
+    $("practice-status").textContent = !scenes ? "Practice is temporarily unavailable." : last ? (last === "transfer" ? "Last practiced: the transfer" : "Last practiced: the full call") : "";
   }
   if (view === "practice") {
     if (!session || session.stage === "done") begin("full");

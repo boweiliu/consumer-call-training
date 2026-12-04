@@ -6,4 +6,5 @@ priority = "user"
 program = "consumer-call-training"
 
 [preview]
-env = {CALL_PRACTICE_PORT = "{port:main}"}
+env = {CALL_PRACTICE_PORT = "{port:main}", CALL_PRACTICE_DATA_DIR = "{copy:data}", CALL_PRACTICE_ENABLE_CHAT = "0"}
+copies = {data = "data/.apps/consumer-call-training"}

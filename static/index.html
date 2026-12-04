@@ -20,11 +20,65 @@
         </span>
         Call Practice
       </a>
-      <nav aria-label="Main"><a href="#home" data-nav="home">Practice hub</a><a href="#map" data-nav="map">Call map</a></nav>
+      <details class="hub-menu" id="hub-menu">
+        <summary>More</summary>
+        <nav aria-label="More options"><a href="#bank">Bank example</a><a href="#map">Bank call map</a><a id="latest-case" hidden>Last practice call</a></nav>
+      </details>
     </div>
   </header>
   <main id="content" class="wrap">
-    <section id="home-view" data-view="home">
+    <section data-view="home">
+      <div class="hub-heading">
+        <h1>What call are you putting off?</h1>
+      </div>
+      <form id="intake-form">
+        <div class="intake-grid">
+          <fieldset class="starter-list">
+            <legend class="sr-only">Pick a situation</legend>
+            <label class="starter">
+              <input type="radio" name="starter" value="hospital" data-description="I think I was overcharged on my hospital bill.">
+              <span><span class="eyebrow">Hospital billing</span><strong>I think I was overcharged on my hospital bill.</strong></span>
+            </label>
+            <label class="starter">
+              <input type="radio" name="starter" value="flight" data-description="My flight was canceled and I need to get home tonight.">
+              <span><span class="eyebrow">Travel disruption</span><strong>My flight was canceled and I need to get home tonight.</strong></span>
+            </label>
+            <label class="starter">
+              <input type="radio" name="starter" value="internet" data-description="I want to cancel my internet, but they keep talking me into staying.">
+              <span><span class="eyebrow">Cancellation</span><strong>I want to cancel my internet, but they keep talking me into staying.</strong></span>
+            </label>
+          </fieldset>
+          <div class="custom-situation">
+            <label for="call-description">Or describe your call</label>
+            <textarea id="call-description" rows="4" maxlength="1600" placeholder="Who are you calling? What are you hoping they’ll do?" aria-describedby="description-help"></textarea>
+            <p id="description-help" class="quiet">Keep it general. Leave out account numbers and personal details.</p>
+          </div>
+        </div>
+        <div class="intake-actions">
+          <button type="submit" class="button primary" id="build-case" disabled>Build my practice call <span aria-hidden="true">→</span></button>
+          <span class="quiet">Builds a rehearsal in this chat.</span>
+        </div>
+        <p class="quiet" id="intake-error" role="status"></p>
+      </form>
+    </section>
+
+    <section data-view="case" hidden>
+      <a class="back" href="#home">← New call</a>
+      <div class="hub-heading case-heading"><h1 id="case-title">Preparing your call</h1><p id="case-status" role="status"></p></div>
+      <div class="case-actions">
+        <button type="button" class="button primary" id="start-case" hidden>Start rehearsal <span aria-hidden="true">→</span></button>
+        <a class="button secondary" id="case-chat" target="_blank" rel="noopener" hidden>Open the chat</a>
+        <button type="button" class="button secondary" id="check-case" hidden>Check again</button>
+      </div>
+      <div class="cards case-overview" id="case-overview" hidden>
+        <article class="card"><p class="eyebrow">Your side</p><h2>Get ready</h2><ul class="review-list" id="case-prep"></ul><p class="quote small" id="case-opening"></p></article>
+        <article class="card"><p class="eyebrow">Their side</p><h2>What you’ll hear</h2><p id="case-preview"></p><ul class="review-list" id="case-stages"></ul></article>
+      </div>
+      <details class="sources" id="case-original" hidden><summary>Your original request</summary><p id="case-description"></p></details>
+      <details class="sources" id="case-sources" hidden><summary>Sources and what’s simulated</summary><p>The dialogue and route are a rehearsal. The actual provider may handle this differently.</p><ul id="case-source-list"></ul></details>
+    </section>
+
+    <section id="bank-view" data-view="bank" hidden>
       <div class="hub-heading">
         <h1>Choose what to practice</h1>
         <p>Say it out loud. No real call or microphone.</p>
@@ -67,7 +121,7 @@
     </section>
 
     <section data-view="map" hidden>
-      <a class="back" href="#home">← Practice hub</a>
+      <a class="back" href="#bank">← Bank example</a>
       <div class="subhead"><p class="eyebrow">Behind the call / Banking</p><h1>Where your call goes</h1><p class="lede">A practice route for one purchase that shows up twice on a U.S. credit card. The exact menu and teams vary by issuer.</p></div>
       <ol class="call-map">
         <li><div><h2>Phone menu</h2><p>The menu needs a category. Try a short phrase first: “Credit card billing dispute.” An unfamiliar charge you suspect is unauthorized belongs on the fraud path.</p></div></li>
@@ -83,7 +137,7 @@
     </section>
 
     <section data-view="practice" hidden>
-      <a class="back" href="#home">← End practice</a>
+      <a class="back" id="end-practice" href="#bank">← End practice</a>
       <div class="subhead"><p class="eyebrow">Practice call</p><h1 id="run-title">A duplicate charge</h1><p class="lede" id="run-intro"></p></div>
       <div class="run-grid">
         <div class="run-card">
@@ -95,7 +149,7 @@
           <p class="quiet" id="audio-status" role="status"></p>
           <div class="choices-area"><h2>What would you say?</h2><p class="quiet">Try it out loud, then pick your reply.</p><div id="choices"></div></div>
         </div>
-        <aside class="coach"><p class="eyebrow">Keep handy</p><h2 id="coach-title">Your call notes</h2><p id="coach-copy"></p><a class="text-link" href="#map">See the call map →</a></aside>
+        <aside class="coach"><p class="eyebrow">Keep handy</p><h2 id="coach-title">Your call notes</h2><p id="coach-copy"></p><a class="text-link" id="practice-guide" href="#map">See the call map →</a></aside>
       </div>
     </section>
 
@@ -105,9 +159,8 @@
         <article class="card"><p class="eyebrow">What happened</p><h2>Your call recap</h2><ul class="review-list" id="review-list"></ul></article>
         <article class="card"><p class="eyebrow">Take this with you</p><h2>A line to keep handy</h2><p class="quote small" id="takeaway"></p><p class="quiet">In a real call, aim to leave with a clear next action.</p></article>
       </div>
-      <div class="review-actions"><a class="button primary" id="retry" href="#practice" data-start="full">Try again</a><a class="button secondary" href="#home">Back to practice hub</a></div>
+      <div class="review-actions"><a class="button primary" id="retry" href="#practice" data-start="full">Try again</a><a class="button secondary" id="review-back" href="#bank">Back to bank example</a></div>
     </section>
   </main>
-  <footer class="wrap footer"><span>Call Practice</span><span>Private rehearsal. Real words for your next call.</span></footer>
 </body>
 </html>

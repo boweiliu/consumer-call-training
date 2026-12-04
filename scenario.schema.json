@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "title", "simulator", "coaching", "sources"],
+  "properties": {
+    "version": {"const": 1},
+    "title": {"type": "string", "minLength": 1, "maxLength": 100},
+    "simulator": {
+      "type": "object", "additionalProperties": false, "required": ["opening", "turns"],
+      "properties": {
+        "opening": {"$ref": "#/$defs/id"},
+        "turns": {
+          "type": "array", "minItems": 1, "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "stage", "speaker", "line", "replies"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "stage": {"type": "string", "minLength": 1, "maxLength": 60},
+              "speaker": {"type": "string", "minLength": 1, "maxLength": 60},
+              "line": {"$ref": "#/$defs/line"},
+              "replies": {
+                "type": "array", "minItems": 1, "maxItems": 4,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["text", "next", "feedback"],
+                  "properties": {
+                    "text": {"$ref": "#/$defs/line"},
+                    "next": {"$ref": "#/$defs/id"},
+                    "feedback": {"$ref": "#/$defs/line"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coaching": {
+      "type": "object", "additionalProperties": false, "required": ["goal", "prep", "opening_line", "hints", "takeaway"],
+      "properties": {
+        "goal": {"$ref": "#/$defs/line"},
+        "prep": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/line"}},
+        "opening_line": {"$ref": "#/$defs/line"},
+        "hints": {
+          "type": "object", "maxProperties": 10,
+          "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/line"}
+        },
+        "takeaway": {"$ref": "#/$defs/line"}
+      }
+    },
+    "sources": {
+      "type": "array", "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["title", "url", "supports"],
+        "properties": {
+          "title": {"type": "string", "minLength": 1, "maxLength": 100},
+          "url": {"type": "string", "maxLength": 1000, "pattern": "^https://[^\\s]+$"},
+          "supports": {"$ref": "#/$defs/line"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$"},
+    "line": {"type": "string", "minLength": 1, "maxLength": 350}
+  }
+}

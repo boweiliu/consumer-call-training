@@ -1,18 +1,17 @@
 import io
 import json
 import os
-import subprocess
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from flask import Flask, abort, request, send_file, send_from_directory
 from jsonschema.exceptions import ValidationError
+from moonshine_voice.errors import MoonshineError
 
 from cases import CASE_ID, DEFAULT_DATA, STARTERS, atomic_json, build_prompt, read_json, validate_case
+import voice
 
 ROOT = Path(__file__).resolve().parent
 SHELL_MODULES = Path("system/apps/system_interface/imbue/system_interface/static/_static")
@@ -166,16 +165,42 @@ def case_voice(case_id: str, turn_id: str):
     line = next((turn["line"] for turn in scenario["simulator"]["turns"] if turn["id"] == turn_id), None)
     if line is None:
         abort(404)
-    with TemporaryDirectory() as temp:
-        output = Path(temp) / "line.wav"
-        try:
-            subprocess.run(
-                [sys.executable, ROOT / "render_voice.py", output, "--", line],
-                capture_output=True, check=True, timeout=8,
-            )
-        except (OSError, subprocess.SubprocessError):
-            abort(503)
-        return send_file(io.BytesIO(output.read_bytes()), mimetype="audio/wav")
+    return voice_reply(line)
+
+
+def voice_reply(line: str):
+    try:
+        return send_file(io.BytesIO(voice.speak(line)), mimetype="audio/wav")
+    except (OSError, RuntimeError, ValueError, MoonshineError):
+        app.logger.exception("Could not synthesize a practice line")
+        abort(503)
+
+
+@app.get("/api/voice/bank/<turn_id>")
+def bank_voice(turn_id: str):
+    """Play one line of the bank rehearsal."""
+    if turn_id == "closing":
+        return voice_reply("Thanks for calling. Take care.")
+    scene = read_json(ROOT / "static" / "stages.json").get(turn_id)
+    if scene is None:
+        abort(404)
+    return voice_reply(scene["prompt"])
+
+
+@app.post("/api/voice/transcribe")
+def transcribe_reply():
+    """Transcribe one recording on this workspace without storing it."""
+    owner_only()
+    request.max_content_length = 2_000_000
+    if request.mimetype != "audio/wav":
+        return {"error": "Unsupported recording format."}, 415
+    try:
+        return {"text": voice.listen(request.get_data(cache=False))}
+    except ValueError as error:
+        return {"error": str(error)}, 400
+    except (RuntimeError, OSError, MoonshineError):
+        app.logger.exception("Could not recognize speech")
+        return {"error": "Speech recognition is unavailable. Try again, or switch to guided practice."}, 503
 
 
 @app.get("/")
@@ -207,7 +232,7 @@ def headers(response):
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
-    if request.path.startswith("/api/cases"):
+    if request.path.startswith(("/api/cases", "/api/voice")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

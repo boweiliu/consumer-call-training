@@ -26,7 +26,11 @@
                   "properties": {
                     "text": {"$ref": "#/$defs/line"},
                     "next": {"$ref": "#/$defs/id"},
-                    "feedback": {"$ref": "#/$defs/line"}
+                    "feedback": {"$ref": "#/$defs/line"},
+                    "spoken_examples": {
+                      "type": "array", "maxItems": 8,
+                      "items": {"type": "string", "minLength": 1, "maxLength": 80}
+                    }
                   }
                 }
               }

@@ -66,7 +66,8 @@
       <a class="back" href="#home">← New call</a>
       <div class="hub-heading case-heading"><h1 id="case-title">Preparing your call</h1><p id="case-status" role="status"></p></div>
       <div class="case-actions">
-        <button type="button" class="button primary" id="start-case" hidden>Start rehearsal <span aria-hidden="true">→</span></button>
+        <button type="button" class="button primary" id="start-case" hidden>Guided practice</button>
+        <button type="button" class="button secondary" id="start-case-voice" hidden>Voice-only call</button>
         <a class="button secondary" id="case-chat" target="_blank" rel="noopener" hidden>Open the chat</a>
         <button type="button" class="button secondary" id="check-case" hidden>Check again</button>
       </div>
@@ -95,8 +96,12 @@
               <p class="exercise-meta"><span class="chip">Full call</span><span class="quiet">About 3 min</span></p>
               <h3>“I was charged twice.”</h3>
               <p>Get through the menu, explain the charge, and confirm what happens next.</p>
+              <details class="exercise-brief"><summary>Fictional call details</summary><p>Harbor Books charged you $38.40 twice on November 16. Both charges posted and the shop couldn’t fix it. The practice card ends in 4242.</p></details>
             </div>
-            <a class="button primary" href="#practice" data-start="full">Practice the full call <span aria-hidden="true">→</span></a>
+            <div class="exercise-actions">
+              <a class="button primary" href="#practice" data-start="full">Guided practice</a>
+              <a class="button secondary" href="#call" data-start="full" data-voice>Voice-only call</a>
+            </div>
           </article>
           <article class="card exercise">
             <div class="exercise-copy">
@@ -104,7 +109,10 @@
               <h3>“I’ll have to transfer you.”</h3>
               <p>Ask to be connected and get a way back if the line drops.</p>
             </div>
-            <a class="button secondary" href="#practice" data-start="transfer">Practice the transfer <span aria-hidden="true">→</span></a>
+            <div class="exercise-actions">
+              <a class="button secondary" href="#practice" data-start="transfer">Guided practice</a>
+              <a class="button secondary" href="#call" data-start="transfer" data-voice>Voice-only call</a>
+            </div>
           </article>
         </div>
         <aside class="route-preview" aria-labelledby="route-title">
@@ -153,13 +161,43 @@
       </div>
     </section>
 
+    <section data-view="call" class="phone-call" aria-label="Voice-only practice call" hidden>
+      <div class="phone-contact">
+        <p class="phone-label">Simulated call</p>
+        <div class="phone-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1-6-4-7-7l2-2Z"/></svg>
+        </div>
+        <h1 id="call-speaker">Customer service</h1>
+        <p class="phone-timer" id="call-time" aria-hidden="true">00:00</p>
+      </div>
+      <div class="phone-controls">
+        <p id="call-status" role="status">Connecting…</p>
+        <div class="phone-buttons">
+          <button type="button" id="call-replay" class="phone-button" aria-label="Replay rep" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 6.1M3 4v7h7"/></svg>
+            <span>Replay</span>
+          </button>
+          <button type="button" id="call-mic" class="phone-button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>
+            <span id="call-mic-label">Speak</span>
+          </button>
+          <button type="button" id="call-end" class="phone-button hangup" aria-label="End call">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14c0-2 5-5 10-5s10 3 10 5v3h-5v-3a15 15 0 0 0-10 0v3H2z"/></svg>
+            <span>End call</span>
+          </button>
+        </div>
+        <a class="phone-switch" id="call-guided" href="#practice">Switch to guided practice</a>
+      </div>
+    </section>
+
     <section data-view="review" hidden>
-      <div class="subhead"><p class="eyebrow">After the call</p><h1>Practice complete.</h1><p class="lede" id="review-intro"></p></div>
+      <div class="subhead"><p class="eyebrow">After the call</p><h1 id="review-title">Practice complete.</h1><p class="lede" id="review-intro"></p></div>
       <div class="cards">
         <article class="card"><p class="eyebrow">What happened</p><h2>Your call recap</h2><ul class="review-list" id="review-list"></ul></article>
         <article class="card"><p class="eyebrow">Take this with you</p><h2>A line to keep handy</h2><p class="quote small" id="takeaway"></p><p class="quiet">In a real call, aim to leave with a clear next action.</p></article>
       </div>
       <div class="review-actions"><a class="button primary" id="retry" href="#practice" data-start="full">Try again</a><a class="button secondary" id="review-back" href="#bank">Back to bank example</a></div>
+      <details class="sources recap-transcript" id="recap-transcript" hidden><summary>What was said</summary><ol id="recap-transcript-lines"></ol></details>
     </section>
   </main>
 </body>

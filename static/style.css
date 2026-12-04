@@ -74,8 +74,12 @@ h2{font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.045em}
 .exercise{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:15px 16px}
 .exercise p.exercise-meta{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .exercise h3,.route-preview h3{font-size:1.19rem;letter-spacing:-.025em}
-.exercise-copy>p:last-child{font-size:.9rem;margin-top:4px}
+.exercise-copy>p:not(.exercise-meta){font-size:.9rem;margin-top:4px}
+.exercise-brief{margin-top:5px;font-size:.84rem;color:var(--muted)}
+.exercise-brief summary{cursor:pointer;font-weight:650}
+.exercise-brief p{margin:4px 0 0}
 .exercise .button{margin-top:0}
+.exercise-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:7px}
 .route-preview{background:#edf0e2;border:1px solid var(--line);border-radius:17px;padding:15px 16px}
 .route-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px}
 .route-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
@@ -114,6 +118,29 @@ progress{display:block;width:100%;height:8px;accent-color:#557445;margin-bottom:
 .review-list li+li{margin-top:9px}
 .small{font-size:1.2rem}
 .review-actions{margin-top:18px;display:flex;gap:10px}
+.recap-transcript{margin-top:14px}
+.recap-transcript p{margin:0 0 8px;overflow-wrap:anywhere}
+body.call-active{background:#14231e;color:#f5f6ef}
+body.call-active .top{background:transparent;border-color:#314038}
+body.call-active .top-inner{min-height:44px}
+body.call-active .brand-icon{height:27px;width:27px}
+body.call-active .hub-menu{display:none}
+.phone-call{min-height:max(455px,calc(100dvh - 90px));margin-inline:auto;max-width:520px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:clamp(15px,4vh,40px) 0 12px}
+.phone-contact{display:grid;justify-items:center;gap:9px}
+.phone-label{font-size:.76rem;letter-spacing:.11em;text-transform:uppercase;color:#b8c5bb}
+.phone-avatar{display:grid;place-items:center;width:76px;height:76px;margin:6px auto;border-radius:50%;background:#293b32}
+.phone-avatar svg{width:34px;height:34px;fill:#dce7dc}
+.phone-contact h1{font-size:clamp(1.7rem,5vw,2.4rem);letter-spacing:-.04em}
+.phone-timer{color:#b8c5bb;font-size:.95rem;font-variant-numeric:tabular-nums}
+.phone-controls{width:100%;margin-top:35px}
+#call-status{min-height:3em;font-size:.95rem;color:#d0ddd1}
+.phone-buttons{display:flex;justify-content:center;gap:clamp(10px,4vw,25px)}
+.phone-button{display:grid;justify-items:center;gap:7px;padding:4px 3px;border:0;background:transparent;color:inherit;min-width:72px;font-size:.9rem;cursor:pointer}
+.phone-button svg{width:54px;height:54px;padding:15px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;background:#405345}
+.phone-button.hangup svg{background:#9e3f36}
+.phone-button.recording svg{background:#dbeaa8;color:#14231e}
+.phone-button:disabled{opacity:.5;cursor:default}
+.phone-switch{display:inline-block;margin-top:12px;padding:8px;color:#c6d6c9;font-size:.83rem;text-underline-offset:3px}
 @media(max-width:820px) and (min-width:701px){.exercise{grid-template-columns:1fr;gap:8px}.exercise .button{justify-self:start}}
 @media(max-width:700px){.wrap,.top-inner{width:calc(100% - 32px)}.hub-grid,.run-grid{grid-template-columns:1fr}.route-stages{display:flex;flex-wrap:wrap;gap:6px 13px}.top-inner{min-height:58px}nav a{padding:6px 8px}}
 @media(min-width:540px) and (max-width:700px){.exercises{grid-template-columns:repeat(2,minmax(0,1fr))}.exercise{grid-template-columns:1fr;grid-template-rows:1fr auto;align-items:start;gap:8px}.exercise .button{justify-self:start}}

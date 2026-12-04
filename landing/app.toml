@@ -1,9 +1,0 @@
-name = "call-training-landing"
-display_name = "Call Training"
-description = "What Call Practice is for, the sample customer service call, and the lines worth keeping."
-icon = "icon.svg"
-priority = "user"
-program = "call-training-landing"
-
-[preview]
-env = {CALL_TRAINING_LANDING_PORT = "{port:main}"}

@@ -4,10 +4,6 @@ A private rehearsal for calling customer service. The first scenario is a posted
 
 The choices page also accepts a new situation. On submission it saves the original description, asks the workspace chat to build the scenario, and shows the result once the chat has written it. The call map links to public issuer and CFPB guidance. The menu, dialogue, and sequence are fictional. The app does not record what the caller says in rehearsal.
 
-## Two windows
-
-**Call Practice** (`app.py`, port 8535) is the rehearsal itself. **Call Training** (`landing/`, port 8536) is the page in front of it: what the rehearsal is for, the sample call flow with the same audio, and the lines worth keeping. It links into the practice app by reading that app's address from the desktop's inventory at `http://127.0.0.1:8000/api/inventory`, so the link is right both inside the container and through a share.
-
 ## Run in Studio
 
 The app runs from its own checkout. Install its dependencies with `uv sync --project .external_worktrees/consumer-call-training`. The workspace supervisord entry runs the app on `127.0.0.1:8535` and registers `app.toml` with the desktop. Check `/health` and open **Call Practice** in the launcher.
@@ -24,4 +20,3 @@ The coaching side has a concrete goal, a checklist of things to prepare, an open
 
 Run `uv run --no-sync python .external_worktrees/consumer-call-training/write_case.py <id>` from the workspace root with the JSON on stdin. The command validates references between turns and coaching before making the result visible. Generated lines use the same offline voice and stay readable if Flite isn’t installed. Never publish or copy request records into this app’s source history.
 
-The landing page serves those same audio files at `/audio/<name>.wav` and has no state of its own. Its supervisord entry is `system/supervisord.conf.d/call-training-landing.conf` in the workspace, running `landing/server.py` with this checkout's venv.

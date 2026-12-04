@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Call Practice</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/practice.js"></script>
+  <script type="module" src="/static/studio.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1-6-4-7-7l2-2Z"/></svg>
+        </span>
+        Call Practice
+      </a>
+      <nav aria-label="Main"><a href="#home" data-nav="home">Practice hub</a><a href="#map" data-nav="map">Call map</a></nav>
+    </div>
+  </header>
+  <main id="content" class="wrap">
+    <section id="home-view" data-view="home">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Your practice room</p>
+          <h1>Make the first call<br> here.</h1>
+          <p class="lede">Try the words out loud. Get through a phone menu, talk to a practice rep, and know what to ask before you hang up.</p>
+          <a class="button primary" href="#practice" data-start="full">Start a practice call <span aria-hidden="true">→</span></a>
+          <p class="quiet hero-note">No real calls. No microphone needed.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 358 300">
+            <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#fff" opacity=".12"/></pattern></defs>
+            <path fill="url(#grid)" d="M0 0h358v300H0z"/>
+            <circle cx="181" cy="147" r="117" fill="none" stroke="#e0edb8" opacity=".18"/>
+            <circle cx="181" cy="147" r="90" fill="none" stroke="#e0edb8" opacity=".30"/>
+            <circle cx="181" cy="147" r="61" fill="#dbeaa8"/>
+            <path d="M150 123c4-5 10-7 13-4l11 15c2 4-2 7-6 10 5 10 12 16 21 21 3-4 7-9 11-7l16 10c4 3 2 9-2 13-4 5-11 7-18 5-14-4-26-12-36-23-11-11-17-24-17-32 0-4 3-7 7-8Z" fill="#20372c"/>
+            <path d="M192 118c11 4 19 12 22 22m-18-32c16 5 28 16 32 30" fill="none" stroke="#20372c" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M37 239h26m-13-13v26m257-196h21m-10-10v20" stroke="#dbeaa8" stroke-linecap="round" opacity=".65"/>
+            <circle cx="107" cy="81" r="4" fill="#eac88b"/><circle cx="246" cy="230" r="4" fill="#dbeaa8"/>
+          </svg>
+          <div class="line-label"><span class="dot"></span> PRACTICE LINE <span class="line-id">01</span></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><p class="eyebrow">01 / Banking</p><h2>Choose what to practice</h2></div>
+        <p id="practice-status" class="quiet"></p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-meta"><span class="chip">Full call</span><span class="quiet">About 3 min</span></div>
+          <h3>“I was charged twice.”</h3>
+          <p>Get a posted duplicate charge to the right team and confirm what happens next.</p>
+          <a class="button secondary" href="#practice" data-start="full">Practice the full call <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="card">
+          <div class="card-meta"><span class="chip tint">One moment</span><span class="quiet">About 1 min</span></div>
+          <h3>“I’ll have to transfer you.”</h3>
+          <p>Ask to be connected and get a way back if the line drops.</p>
+          <a class="button secondary" href="#practice" data-start="transfer">Practice the transfer <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <aside class="map-strip"><div><strong>Want to see the route first?</strong><p>Walk through the menu, the handoff, and what the rep may need from you.</p></div><a href="#map" class="text-link">Explore the call map <span aria-hidden="true">→</span></a></aside>
+    </section>
+
+    <section data-view="map" hidden>
+      <a class="back" href="#home">← Practice hub</a>
+      <div class="subhead"><p class="eyebrow">Behind the call / Banking</p><h1>Where your call goes</h1><p class="lede">A practice route for one purchase that shows up twice on a U.S. credit card. The exact menu and teams vary by issuer.</p></div>
+      <ol class="call-map">
+        <li><div><h2>Phone menu</h2><p>The menu needs a category. Try a short phrase first: “Credit card billing dispute.” An unfamiliar charge you suspect is unauthorized belongs on the fraud path.</p></div></li>
+        <li><div><h2>Identity check</h2><p>The bank may verify that it can discuss the account with you. In practice, use the made-up details provided.</p></div></li>
+        <li><div><h2>First rep</h2><p>Have the merchant, the amount, and the dates handy. A posted duplicate and a temporary pending charge can lead to different next steps.</p></div></li>
+        <li><div><h2>Transfer</h2><p>The first rep may have to hand the case to another team. Ask to be connected and get a callback route before the handoff.</p><a class="text-link" href="#practice" data-start="transfer">Rehearse this moment →</a></div></li>
+        <li><div><h2>Next action</h2><p>Ask what happens next, what you should send, and when to follow up. A call may be one part of a billing dispute.</p></div></li>
+      </ol>
+      <details class="sources"><summary>Sources and what’s simulated</summary><p>This is a sample route. The dialogue, menu wording, and transfer order are written for practice.</p>
+        <ul><li><a href="https://www.chase.com/personal/credit-cards/dispute" target="_blank" rel="noopener">Chase · Disputing a charge</a></li><li><a href="https://www.chase.com/personal/credit-cards/education/basics/how-to-check-your-credit-card-balance" target="_blank" rel="noopener">Chase · Automated service and identity checks</a></li><li><a href="https://www.bankofamerica.com/credit-cards/credit-card-disputes-faq/" target="_blank" rel="noopener">Bank of America · Credit card disputes</a></li><li><a href="https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-a-charge-on-my-credit-card-bill-en-61/" target="_blank" rel="noopener">CFPB · Disputing a credit card billing error</a></li></ul>
+      </details>
+      <a class="button primary" href="#practice" data-start="full">Start a practice call <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section data-view="practice" hidden>
+      <a class="back" href="#home">← End practice</a>
+      <div class="subhead"><p class="eyebrow">Practice call</p><h1 id="run-title">A duplicate charge</h1><p class="lede" id="run-intro"></p></div>
+      <div class="run-grid">
+        <div class="run-card">
+          <div class="run-top"><span class="chip" id="stage"></span><span id="position" class="quiet"></span></div>
+          <progress id="progress" aria-label="Call progress"></progress>
+          <p id="speaker" class="eyebrow"></p>
+          <p id="prompt" class="quote" aria-live="polite"></p>
+          <button type="button" class="listen" id="listen"><span aria-hidden="true">▶</span> <span id="listen-label">Play voice</span></button>
+          <p class="quiet" id="audio-status" role="status"></p>
+          <div class="choices-area"><h2>What would you say?</h2><p class="quiet">Try it out loud, then pick your reply.</p><div id="choices"></div></div>
+        </div>
+        <aside class="coach"><p class="eyebrow">Keep handy</p><h2 id="coach-title">Your call notes</h2><p id="coach-copy"></p><a class="text-link" href="#map">See the call map →</a></aside>
+      </div>
+    </section>
+
+    <section data-view="review" hidden>
+      <div class="subhead"><p class="eyebrow">After the call</p><h1>Practice complete.</h1><p class="lede" id="review-intro"></p></div>
+      <div class="cards">
+        <article class="card"><p class="eyebrow">What happened</p><h2>Your call recap</h2><ul class="review-list" id="review-list"></ul></article>
+        <article class="card"><p class="eyebrow">Take this with you</p><h2>A line to keep handy</h2><p class="quote small" id="takeaway"></p><p class="quiet">In a real call, aim to leave with a clear next action.</p></article>
+      </div>
+      <div class="review-actions"><a class="button primary" id="retry" href="#practice" data-start="full">Try again</a><a class="button secondary" href="#home">Back to practice hub</a></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Call Practice</span><span>Private rehearsal. Real words for your next call.</span></footer>
+</body>
+</html>

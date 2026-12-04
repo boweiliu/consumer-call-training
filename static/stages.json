@@ -1,0 +1,118 @@
+{
+  "menu": {
+    "stage": "Phone menu",
+    "speaker": "Automated menu",
+    "prompt": "Thank you for calling. For credit card help, say credit card. To report a lost or stolen card, say lost card.",
+    "coach": "Keep the menu answer short. You’ll have a chance to explain the details to a person.",
+    "choices": [
+      [
+        "Credit card. I’m calling about a billing dispute.",
+        "verify",
+        "You gave the menu a clear category."
+      ],
+      [
+        "I need help with my account.",
+        "clarify",
+        "The menu asked for a more specific category."
+      ]
+    ]
+  },
+  "clarify": {
+    "stage": "Phone menu",
+    "speaker": "Automated menu",
+    "prompt": "I can help with that. Is this about a recent transaction or a lost card?",
+    "coach": "This scenario is a purchase you recognize that appeared twice.",
+    "choices": [
+      [
+        "A recent credit card transaction. I was charged twice.",
+        "verify",
+        "You got routed by naming the transaction issue."
+      ]
+    ]
+  },
+  "verify": {
+    "stage": "Identity check",
+    "speaker": "Card services",
+    "prompt": "Before I look at the account, can you verify the last four digits of your card?",
+    "coach": "For this practice call, your fictional card ends in 4 2 4 2.",
+    "choices": [
+      [
+        "The last four are 4242.",
+        "details",
+        "You completed the simulated identity check."
+      ],
+      [
+        "I need a moment to find my card.",
+        "verify",
+        "You asked for time instead of guessing."
+      ]
+    ]
+  },
+  "details": {
+    "stage": "Explain the charge",
+    "speaker": "Card services",
+    "prompt": "What happened with the charge? Have you already talked to the merchant?",
+    "coach": "Harbor Books charged you $38.40 twice on November 16. Both charges posted. The shop said it found one sale and couldn’t fix the second charge.",
+    "choices": [
+      [
+        "Harbor Books charged me $38.40 twice on November 16. Both posted. I called the shop and they couldn’t fix it.",
+        "transfer",
+        "You gave the rep the merchant, amount, date, and what you’d already tried."
+      ],
+      [
+        "I got charged twice. Can you refund it?",
+        "details",
+        "A short opening is fine. Give the rep the charge details so they can identify it."
+      ]
+    ]
+  },
+  "transfer": {
+    "stage": "Ask for the handoff",
+    "speaker": "Card services",
+    "prompt": "I can see the charge, but my team can’t review it. I can transfer you to card disputes. Is there anything else I can help you with today?",
+    "coach": "You can ask the rep to connect you directly or tell you how to get back to the right team if you’re disconnected.",
+    "choices": [
+      [
+        "Could you connect me to disputes? If the call drops, how do I reach them?",
+        "followup",
+        "You asked for a direct handoff and a fallback."
+      ],
+      [
+        "Okay, transfer me, please.",
+        "dropped",
+        "You accepted the transfer without asking for a way back."
+      ]
+    ]
+  },
+  "dropped": {
+    "stage": "Recover a dropped call",
+    "speaker": "Automated menu",
+    "prompt": "Thank you for calling. For credit card help, say credit card.",
+    "coach": "The transfer dropped. You can try the official card number again and tell the new rep which team you were trying to reach.",
+    "choices": [
+      [
+        "I was being transferred to card disputes about a posted duplicate. Could you connect me, and tell me how to get back if it drops?",
+        "followup",
+        "You recovered by naming the team and asking for a fallback."
+      ]
+    ]
+  },
+  "followup": {
+    "stage": "Confirm the next step",
+    "speaker": "Card disputes",
+    "prompt": "You’ve reached card disputes. I can start a review for the duplicate charge. We may ask you for a copy of the receipt.",
+    "coach": "Before ending, check how to send anything they need, when to follow up, and whether there’s a case number.",
+    "choices": [
+      [
+        "Thank you. How should I send the receipt? Is there a case number or a date when I should check back?",
+        "done",
+        "You got a clear next action and asked how to follow up."
+      ],
+      [
+        "Thanks. That’s everything.",
+        "done",
+        "You reached disputes. Next time, ask for a case number and when to follow up before you hang up."
+      ]
+    ]
+  }
+}

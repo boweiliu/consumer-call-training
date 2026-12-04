@@ -1,0 +1,9 @@
+name = "consumer-call-training"
+display_name = "Call Practice"
+description = "Rehearse customer service calls and learn how to get to the right team."
+icon = "icon.svg"
+priority = "user"
+program = "consumer-call-training"
+
+[preview]
+env = {CALL_PRACTICE_PORT = "{port:main}"}

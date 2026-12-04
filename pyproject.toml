@@ -1,0 +1,6 @@
+[project]
+name = "consumer-call-training"
+version = "0.1.0"
+description = "A quiet place to rehearse customer service calls"
+requires-python = ">=3.12"
+dependencies = ["flask>=3.1,<4", "waitress>=3,<4"]

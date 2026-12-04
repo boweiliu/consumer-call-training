@@ -8,7 +8,7 @@ The choices page also accepts a new situation. On submission it saves the origin
 
 The app runs from its own checkout. Install its dependencies with `uv sync --project .external_worktrees/consumer-call-training`. The workspace supervisord entry runs the app on `127.0.0.1:8535` and registers `app.toml` with the desktop. Check `/health` and open **Call Practice** in the launcher.
 
-The bank example’s audio files in `static/audio/` ship with the app. To regenerate them on a system with Flite's KAL16 voice, run `uv run --no-sync python generate_audio.py` from this checkout. `static/stages.json` contains the exact text that is rendered.
+The bank example’s bundled audio files are in `static/audio/`. To regenerate them with the SLT voice that plays in Call Practice today, run `uv run --no-sync python generate_audio.py` from this checkout on a system with Flite installed. `static/stages.json` contains the text.
 
 ## Scenario generation
 
